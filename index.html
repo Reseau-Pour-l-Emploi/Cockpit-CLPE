@@ -47,7 +47,23 @@ header.site{background:var(--ft-white);border-bottom:1px solid var(--ft-border);
 .hero-accroche{margin:0;font-size:14.5px;line-height:1.6;color:#fff;max-width:980px}
 .hero-cta{flex:none;display:inline-block;background:var(--ft-jaune);color:var(--ft-navy);font-weight:700;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:14.5px;border:none;cursor:pointer;font-family:var(--ft-font);white-space:nowrap;margin-top:2px}
 .hero-cta:hover{background:var(--ft-jaune-dark)}
-@media(max-width:640px){.hero-band-flex{flex-direction:column}.hero-cta{align-self:flex-start}}
+.hero-cta-col{flex:none;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.hero-cta-col .hero-cta{text-align:center}
+.hero-cta-video{background:transparent;color:#fff;border:2px solid var(--ft-jaune);padding:10px 22px}
+.hero-cta-video:hover{background:var(--ft-jaune);color:var(--ft-navy)}
+@media(max-width:640px){.hero-band-flex{flex-direction:column}.hero-cta-col{flex-direction:row;flex-wrap:wrap;align-self:flex-start}}
+.video-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1400;align-items:center;justify-content:center;padding:24px}
+.video-overlay.show{display:flex}
+.video-box{width:min(1100px,100%,calc((100vh - 110px) * 16 / 9));background:#000;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.video-head{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0f0f0f;color:#fff;font-family:var(--ft-font)}
+.video-title{flex:1;font-weight:700;font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.video-ext{color:#d0d0d0;font-size:12.5px;text-decoration:none;white-space:nowrap}
+.video-ext:hover{color:#fff;text-decoration:underline}
+.video-close{background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1;padding:4px 6px;border-radius:6px}
+.video-close:hover,.video-close:focus-visible{background:rgba(255,255,255,.15)}
+.video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:640px){.video-overlay{padding:0}.video-box{border-radius:0;width:100%}.video-ext{display:none}}
 .hero-toggle-btn{display:inline-flex;align-items:center;gap:5px;background:none;border:none;color:#B9C0E8;font-weight:600;font-size:12.5px;padding:10px 0 0;cursor:pointer;font-family:inherit}
 .hero-toggle-btn:hover{color:#fff;text-decoration:underline}
 .hero-toggle-btn[aria-expanded="true"] .hero-chev{transform:rotate(180deg)}
@@ -723,8 +739,22 @@ footer.site .inner{max-width:86vw;margin:0 auto;padding:16px 24px;font-size:12px
           </ul>
         </div>
       </div>
-      <button class="hero-cta" id="visiteGuideeBtn">🧭 Visite guidée</button>
+      <div class="hero-cta-col">
+        <button class="hero-cta" id="visiteGuideeBtn">🧭 Visite guidée</button>
+        <button class="hero-cta hero-cta-video" id="videoPresBtn" type="button" aria-haspopup="dialog">▶ Présentation vidéo</button>
+      </div>
     </div>
+  </div>
+</div>
+
+<div class="video-overlay" id="videoOverlay" role="dialog" aria-modal="true" aria-label="Présentation vidéo du cockpit">
+  <div class="video-box">
+    <div class="video-head">
+      <span class="video-title">▶ Présentation vidéo du cockpit</span>
+      <a class="video-ext" id="videoExtLink" href="#" target="_blank" rel="noopener" title="Si la vidéo ne s'affiche pas, l'ouvrir dans un nouvel onglet">Ouvrir dans un nouvel onglet ↗</a>
+      <button class="video-close" id="videoClose" aria-label="Fermer la vidéo">✕</button>
+    </div>
+    <div class="video-frame"><iframe id="videoIframe" title="Présentation vidéo du cockpit" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   </div>
 </div>
 
@@ -4512,6 +4542,31 @@ function updateLastPeriodBar(key) {
   document.getElementById('lastPeriodLabel').textContent = label;
 }
 
+/* Popup vidéo : liée dès le chargement du DOM, indépendamment du chargement des données. */
+function bindVideoPopup() {
+  var VIDEO_URL = 'https://videotheque.francetravail.tv/share/2af89786e5b44017a35ce756a9eda2ed/';
+  var ov = document.getElementById('videoOverlay'), ifr = document.getElementById('videoIframe');
+  var openBtn = document.getElementById('videoPresBtn');
+  document.getElementById('videoExtLink').href = VIDEO_URL;
+  function openVideo() {
+    ifr.src = VIDEO_URL;
+    ov.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('videoClose').focus();
+  }
+  function closeVideo() {
+    if (!ov.classList.contains('show')) return;
+    ov.classList.remove('show');
+    ifr.src = 'about:blank'; // coupe le son à la fermeture
+    document.body.style.overflow = '';
+    openBtn.focus();
+  }
+  openBtn.addEventListener('click', openVideo);
+  document.getElementById('videoClose').addEventListener('click', closeVideo);
+  ov.addEventListener('click', function (e) { if (e.target === ov) closeVideo(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeVideo(); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindVideoPopup); else bindVideoPopup();
 function bindEvents() {
   document.getElementById('reportPdfBtn').addEventListener('click', downloadPdfReport);
   function buildShareUrl() {
