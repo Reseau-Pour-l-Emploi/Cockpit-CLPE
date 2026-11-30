@@ -1884,9 +1884,10 @@ function allegerSource(src) {
   out = out.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join('\n');
   try { new Function(out); return out; } catch (e) { return src; }
 }
-/* Adresse du favori : exécute le module s'il n'est pas déjà chargé, puis lance l'évaluation. */
+/* Adresse du favori : exécute le module (qui ne se recharge pas s'il est déjà à jour), puis lance l'évaluation. */
 function construireFavori(src) {
-  var code = '(function(){if(!window.EvaluationFicheAction){' + allegerSource(src) + '\n}if(window.EvaluationFicheAction)window.EvaluationFicheAction.lancer();})();';
+  /* Le module se charge lui-même s'il est absent ou d'une autre version (il remplace alors l'ancienne). */
+  var code = '(function(){' + allegerSource(src) + '\nif(window.EvaluationFicheAction)window.EvaluationFicheAction.lancer();})();';
   return 'javascript:' + encodeURIComponent(code);
 }
 (function () {

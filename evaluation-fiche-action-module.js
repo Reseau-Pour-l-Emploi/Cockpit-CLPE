@@ -64,8 +64,15 @@
  */
 (function () {
 'use strict';
-if (window.EvaluationFicheAction) return; /* déjà chargé (ex. code collé deux fois dans la console) */
-var VERSION = '1.5.0';
+var VERSION = '1.5.2';
+/* Déjà chargé dans la page : on ne fait rien si c'est la même version ; si c'est une autre
+   version (ancien favori cliqué plus tôt dans l'onglet), elle est arrêtée et remplacée. */
+var PRECEDENT = window.EvaluationFicheAction;
+if (PRECEDENT && PRECEDENT.version === VERSION) return;
+if (PRECEDENT) {
+  try { if (typeof PRECEDENT.arreter === 'function') PRECEDENT.arreter(); } catch (e) { /* ignoré */ }
+  Array.prototype.forEach.call(document.querySelectorAll('.efa-btn, .efa-overlay, .efa-toast'), function (el) { el.remove(); });
+}
 /* Adresse de l'outil de consultation (message du favori utilisé sur une autre page). */
 var URL_CONSULTATION = 'https://pilotage-rpe-fafr.francetravail.org/pilotage-rpe/consulter-une-fiche-action';
 
@@ -1090,6 +1097,9 @@ function lireFicheDepuisEcran(dialog) {
    design system France Travail (primaire #283276 / #1B2256). */
 var CSS = [
   '.efa-overlay{position:fixed;inset:0;background:rgba(4,7,28,.45);z-index:2147483000;display:flex;justify-content:flex-end}',
+  /* Affichage en « top layer » (popover) : neutralise les styles par défaut du navigateur. */
+  '.efa-overlay[popover]{margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;color:inherit}',
+  '.efa-toast[popover]{inset:auto 20px 20px auto;margin:0;border:0;overflow:visible}',
   '.efa-panel{width:min(560px,100%);height:100%;background:#fff;box-shadow:-8px 0 30px rgba(4,7,28,.25);display:flex;flex-direction:column;font-family:inherit;color:#1B2256}',
   '.efa-head{display:flex;align-items:flex-start;gap:12px;padding:18px 20px;border-bottom:1px solid #EAECFB}',
   '.efa-head h2{font-size:20px;font-weight:700;margin:0;flex:1;line-height:1.3;color:#1B2256}',
@@ -1196,11 +1206,27 @@ function rendu(nf, res) {
   return h;
 }
 
+/* Place un élément au premier plan. Les nouvelles versions de l'outil (Angular Material récent)
+   affichent la fiche dans la « top layer » du navigateur (attribut popover), au-dessus de tout
+   z-index : un élément simplement ajouté à la page resterait derrière. On affiche donc nos
+   éléments comme popover eux aussi (le dernier ouvert passe devant) ; à défaut (navigateur
+   ancien), ajout classique avec un z-index maximal. */
+function afficherAuPremierPlan(el) {
+  document.body.appendChild(el);
+  if (typeof el.showPopover === 'function') {
+    try { el.setAttribute('popover', 'manual'); el.showPopover(); } catch (e) { el.removeAttribute('popover'); }
+  }
+}
+function retirer(el) {
+  try { if (el.matches && el.matches(':popover-open')) el.hidePopover(); } catch (e) { /* ignoré */ }
+  if (el.parentNode) el.remove();
+}
+
 /* Ouverture / fermeture du panneau. */
 var ouvert = null, dernierBouton = null;
 function fermer() {
   if (!ouvert) return;
-  ouvert.remove(); ouvert = null;
+  retirer(ouvert); ouvert = null;
   document.removeEventListener('keydown', surEchap, true);
   if (dernierBouton) dernierBouton.focus();
 }
@@ -1222,7 +1248,7 @@ function ouvrirEvaluation(dialog, bouton) {
   ov.querySelector('.efa-x').addEventListener('click', fermer);
   /* Empêche la modale PrimeNG de capter le focus ou les clics du panneau. */
   ['mousedown', 'focusin'].forEach(function (t) { ov.addEventListener(t, function (e) { e.stopPropagation(); }); });
-  document.body.appendChild(ov);
+  afficherAuPremierPlan(ov);
   document.addEventListener('keydown', surEchap, true);
   ouvert = ov;
   ov.querySelector('.efa-x').focus();
@@ -1232,10 +1258,14 @@ function ouvrirEvaluation(dialog, bouton) {
 /* Bouton dans l'en-tête de la modale, avant « Imprimer » (classes du design system de l'outil). */
 function injecterBouton(dialog) {
   var zone = dialog.querySelector('.modal-header-right');
-  if (!zone || zone.querySelector('.efa-btn')) return;
+  if (!zone) return;
+  var existant = zone.querySelector('.efa-btn');
+  if (existant && existant.getAttribute('data-efa-version') === VERSION) return;
+  if (existant) existant.remove(); /* bouton d'une version précédente */
   var b = document.createElement('button');
   b.type = 'button';
   b.className = 'btn btn-secondary btn-lg efa-btn';
+  b.setAttribute('data-efa-version', VERSION);
   b.innerHTML = '<span class="icon icon-list-check" aria-hidden="true"></span><span class="btn-content">Évaluer la fiche</span><span class="sr-only"> : qualité de la fiche action</span>';
   b.addEventListener('click', function () { ouvrirEvaluation(dialog, b); });
   zone.insertBefore(b, zone.firstChild);
@@ -1247,27 +1277,30 @@ function scanner() {
   if (ouvert && !document.querySelector('.fiche-dialog')) fermer();
 }
 
+var observateur = null;
 function demarrer() {
-  if (!document.getElementById('efa-style')) {
-    var st = document.createElement('style'); st.id = 'efa-style'; st.textContent = CSS; document.head.appendChild(st);
-  }
+  /* Styles : créés ou remplacés (une version précédente a pu laisser les siens). */
+  var st = document.getElementById('efa-style');
+  if (!st) { st = document.createElement('style'); st.id = 'efa-style'; document.head.appendChild(st); }
+  st.textContent = CSS;
   scanner();
   /* La modale est créée et détruite par Angular : on surveille le DOM (une fois par image). */
   var planifie = false;
-  new MutationObserver(function () {
+  observateur = new MutationObserver(function () {
     if (planifie) return; planifie = true;
     requestAnimationFrame(function () { planifie = false; scanner(); });
-  }).observe(document.body, { childList: true, subtree: true });
+  });
+  observateur.observe(document.body, { childList: true, subtree: true });
 }
 
 /* Message temporaire en bas à droite (favori cliqué sans fiche ouverte, ou hors de l'outil). */
 function toast(html) {
   var old = document.querySelector('.efa-toast');
-  if (old) old.remove();
+  if (old) retirer(old);
   var t = document.createElement('div');
   t.className = 'efa-toast'; t.setAttribute('role', 'status'); t.innerHTML = html;
-  document.body.appendChild(t);
-  setTimeout(function () { if (t.parentNode) t.remove(); }, 8000);
+  afficherAuPremierPlan(t);
+  setTimeout(function () { retirer(t); }, 8000);
 }
 
 /* Action du favori : évalue la fiche ouverte ; sinon explique quoi faire. */
@@ -1290,7 +1323,9 @@ window.EvaluationFicheAction = {
   calculer: function (fiche, date) { return evaluateFiche(fiche, date || new Date()); },
   restitution: function (res) { return selectRestitution(res.subs, PARAMS.nbAxes, PARAMS.nbPointsForts); },
   ouvrir: function (dialog) { return ouvrirEvaluation(dialog || document.querySelector('.fiche-dialog')); },
-  lancer: lancer
+  lancer: lancer,
+  /* Arrête la surveillance de la page (appelé par une version plus récente qui prend le relais). */
+  arreter: function () { if (observateur) observateur.disconnect(); observateur = null; fermer(); }
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
