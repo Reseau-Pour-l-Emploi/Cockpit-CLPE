@@ -326,6 +326,18 @@ details.section>summary .hint{font-size:12px;color:var(--ft-fg-3);font-weight:40
 .bm-btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 .fav-ver{font-size:12px;color:var(--ft-fg-3)}
 .fav-msg{font-size:12.5px;color:var(--ft-indigo);font-weight:600;min-height:1em}
+.btn-test{font:inherit;font-size:13px;font-weight:700;color:var(--ft-indigo);background:var(--ft-white);border:1px solid var(--ft-indigo);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn-test:hover{background:var(--ft-indigo-light)}
+.fav-test-res{font-size:12.5px;line-height:1.5;margin:8px 0;padding:10px 14px;border-radius:8px;border:1px solid var(--ft-border);background:var(--ft-white)}
+.fav-test-res.ok{border-left:4px solid #18753C}.fav-test-res.ko{border-left:4px solid var(--ft-rouge)}.fav-test-res.av{border-left:4px solid #B34000}
+.ft-verdict{font-size:13.5px;font-weight:700;margin-bottom:4px}
+.fav-test-res h4{font-size:12.5px;margin:10px 0 2px;color:var(--ft-navy)}
+.ft-mail{white-space:pre-wrap;background:var(--ft-sable);border-radius:6px;padding:8px 10px;font-size:12px;margin:4px 0}
+.fav-test-res ol{margin:6px 0;padding-left:20px}
+.fav-test-res li{margin-bottom:8px}
+.ft-ok{color:#18753C;font-weight:700}.ft-ko{color:var(--ft-rouge);font-weight:700}.ft-av{color:#B34000;font-weight:700}
+.fav-test-res code{background:var(--ft-sable);border-radius:4px;padding:1px 5px;font-size:12px}
+.fav-test-res .bm-btn{font-size:13px;padding:6px 12px;margin:4px 0}
 .fav-tip{font-size:12.5px;background:var(--ft-jaune-light);border-radius:8px;padding:9px 12px;line-height:1.5;margin:4px 0 0}
 .fiches-consult{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--ft-violet-light);border:1px solid var(--ft-border);border-left:5px solid var(--ft-violet);border-radius:8px;padding:12px 16px;margin:0 0 16px}
 .fiches-consult .fc-ico{font-size:26px;line-height:1}
@@ -1032,10 +1044,13 @@ html.integre .hero-band-inner{padding-top:14px;padding-bottom:14px}
                 </ol>
                 <div class="fav-row">
                   <a class="bm-btn" id="favoriBtn" href="#" draggable="true" aria-disabled="true" title="Faites-moi glisser vers la barre de favoris">⭐ Évaluer la fiche action</a>
-                  <span class="fav-ver" id="favoriVer">Préparation du favori…</span>
+                  <button type="button" class="btn-test" id="favTestBtn">🔍 Tester si votre navigateur accepte cette fonctionnalité</button>
                 </div>
+                <div class="fav-ver" id="favoriVer">Préparation du favori…</div>
+                <div id="favTestRes" class="fav-test-res" hidden></div>
                 <div class="fav-msg" id="favoriMsg" role="status"></div>
                 <p class="fav-tip">Le bouton ne réagit pas au clic, c'est normal : il faut le <b>faire glisser</b>. Navigateurs conseillés : Edge ou Chrome. Quand l'algorithme évolue (numéro de version ci-dessus), supprimez l'ancien favori et réinstallez-le.</p>
+
               </div>
             </details>
 
@@ -4090,10 +4105,93 @@ function construireFavori(src) {
   return 'javascript:' + encodeURIComponent(code);
 }
 var favoriInitialise = false;
+var favoriLongueur = 0;
+/* ===== Test du navigateur : les favoris « javascript: » sont-ils autorisés ? =====
+   1. Navigateur détecté (les consignes et limites diffèrent).
+   2. Test automatique : exécution d'une adresse javascript: depuis cette page. Indicatif : une
+      stratégie de la DSI qui bloque ces adresses (URLBlocklist « javascript://* ») le fait échouer.
+   3. Longueur : Firefox n'enregistre pas les adresses de favori de plus de 65 536 caractères.
+   4. Test réel : favori de test de la même longueur que le vrai, à glisser dans la barre de
+      favoris puis à cliquer sur la page de l'outil de consultation ; un message confirme. */
+function detecterNavigateur() {
+  var ua = navigator.userAgent, m;
+  if ((m = /Edg\/(\d+)/.exec(ua))) return { nom: 'Edge', version: m[1], politique: 'edge://policy' };
+  if ((m = /Firefox\/(\d+)/.exec(ua))) return { nom: 'Firefox', version: m[1], politique: 'about:policies' };
+  if ((m = /(?:OPR|Opera)\/(\d+)/.exec(ua))) return { nom: 'Opera', version: m[1], politique: 'opera://policy' };
+  if ((m = /Chrome\/(\d+)/.exec(ua))) return { nom: 'Chrome', version: m[1], politique: 'chrome://policy' };
+  if ((m = /Version\/(\d+).*Safari/.exec(ua))) return { nom: 'Safari', version: m[1], politique: null };
+  return { nom: 'Navigateur non identifié', version: '', politique: null };
+}
+function favoriDeTest(longueur) {
+  var code = '(function(){var d=document.createElement("div");d.setAttribute("popover","manual");' +
+    'd.style.cssText="position:fixed;inset:auto 20px 20px auto;margin:0;z-index:2147483647;background:#18753C;color:#fff;font:600 15px/1.4 Arial,sans-serif;padding:14px 18px;border:0;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:360px";' +
+    'd.textContent="\u2705 Favori autoris\u00e9 : le favori \u00ab \u00c9valuer la fiche action \u00bb fonctionnera sur ce navigateur. Vous pouvez supprimer ce favori de test.";' +
+    'document.body.appendChild(d);try{d.showPopover();}catch(e){}setTimeout(function(){d.remove();},8000);})();';
+  var base = 'javascript:' + encodeURIComponent(code);
+  var pad = Math.max(0, (longueur || 105000) - base.length - 4);
+  return base + encodeURIComponent('/*') + new Array(pad + 1).join('x').slice(0, Math.max(0, pad - 4)) + encodeURIComponent('*/');
+}
+function testerNavigateur() {
+  var res = document.getElementById('favTestRes');
+  var nav = detecterNavigateur();
+  var longueur = favoriLongueur || 0;
+  res.hidden = false; res.className = 'fav-test-res';
+  res.innerHTML = '<b>Test en cours…</b>';
+  window.__efaTestJs = 0;
+  var a = document.createElement('a');
+  a.href = 'javascript:void(window.__efaTestJs=1)';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  try { a.click(); } catch (e) {}
+  setTimeout(function () {
+    a.remove();
+    var execOk = window.__efaTestJs === 1;
+    var conseille = nav.nom === 'Edge' || nav.nom === 'Chrome';
+    var tropLong = nav.nom === 'Firefox' && longueur > 65536;
+    var navTxt = nav.nom + (nav.version ? ' ' + nav.version : '');
+    var etat = !execOk ? 'ko' : (tropLong || !conseille ? 'av' : 'ok');
+    var h = '';
+    if (etat === 'ok') h += '<div class="ft-verdict ft-ok">✅ ' + navTxt + ' : fonctionnalité a priori acceptée.</div>' +
+      '<div>Aucun blocage détecté. Pour en être certain, faites le test réel ci-dessous.</div>';
+    else if (etat === 'av') h += '<div class="ft-verdict ft-av">⚠️ ' + navTxt + ' : fonctionnement incertain.</div>' +
+      '<div>' + (tropLong ? 'Firefox n’enregistre pas les favoris aussi longs que celui-ci (' + Math.round(longueur / 1024) + ' Ko, limite 64 Ko).' : 'Ce navigateur n’a pas été testé avec le favori.') + '</div>';
+    else h += '<div class="ft-verdict ft-ko">❌ ' + navTxt + ' : fonctionnalité bloquée.</div>' +
+      '<div>Votre navigateur n’exécute pas les favoris « javascript: », le plus souvent à cause d’un paramétrage du poste par le service informatique.</div>';
+    h += '<h4>Test réel (le seul certain)</h4><ol><li>Glissez ce favori de test dans la barre de favoris (<b>Ctrl + Maj + B</b> pour l’afficher) : <a class="bm-btn" id="favTestFav" href="#" draggable="true" title="Faites-moi glisser vers la barre de favoris">🧪 Test favori</a></li>' +
+      '<li>Ouvrez l’outil de consultation des fiches action et cliquez sur ce favori.</li>' +
+      '<li>Un message vert <b>« Favori autorisé »</b> s’affiche en bas à droite : tout fonctionne, supprimez le favori de test et installez le bouton jaune. Rien ne s’affiche : suivez la marche à suivre ci-dessous.</li></ol>';
+    {
+      var etapes = [];
+      if (!conseille) etapes.push('<b>Changez de navigateur</b> : ouvrez cette page dans <b>Edge</b> ou <b>Chrome</b>, installez le favori depuis ce navigateur et utilisez l’outil de consultation dans ce même navigateur.');
+      etapes.push('<b>Vérifiez l’installation</b> : le favori doit être <b>glissé</b> depuis le bouton jaune (un copier-coller de l’adresse ne fonctionne pas) ; après une mise à jour de l’algorithme, supprimez l’ancien favori puis réinstallez-le.');
+      if (nav.politique) etapes.push('<b>Contrôlez le paramétrage du poste</b> : copiez <code>' + nav.politique + '</code> dans la barre d’adresse ; si la ligne <code>' + (nav.nom === 'Firefox' ? 'WebsiteFilter' : 'URLBlocklist') + '</code> contient <code>javascript</code>, les favoris sont bloqués par le service informatique.');
+      etapes.push('<b>Contactez votre assistance informatique</b> avec le message ci-dessous, et prévenez l’administrateur du Cockpit. En attendant, la qualité de vos fiches reste consultable dans ce cockpit, onglet Fiches action.');
+      h += '<h4>' + (etat === 'ok' ? 'Si le test réel échoue' : 'Marche à suivre') + '</h4><ol>' + etapes.map(function (e) { return '<li>' + e + '</li>'; }).join('') + '</ol>' +
+        '<div class="ft-mail" id="favTestMail"></div><button type="button" class="btn-test" id="favTestCopie">📋 Copier le message</button>';
+    }
+    res.className = 'fav-test-res ' + etat;
+    res.innerHTML = h;
+    var mail = 'Bonjour,\n\nPour évaluer les fiches action du Réseau pour l’emploi, j’utilise un favori fourni par la Direction de la Performance (adresse « javascript: », sur l’outil https://pilotage-rpe-fafr.francetravail.org). ' +
+      'Il ne fonctionne pas sur mon poste (' + navTxt + (execOk ? '' : ', adresses javascript: non exécutées') + (tropLong ? ', favori trop long pour Firefox' : '') + '). ' +
+      'Pouvez-vous vérifier si une stratégie du navigateur bloque les favoris « javascript: » (URLBlocklist) et, si possible, l’autoriser pour ce site ?\n\nMerci.';
+    document.getElementById('favTestMail').textContent = mail;
+    document.getElementById('favTestCopie').addEventListener('click', function () {
+      var b = this;
+      var ok = function () { b.textContent = '✅ Message copié'; };
+      var secours = function () { var r = document.createRange(); r.selectNodeContents(document.getElementById('favTestMail')); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Message sélectionné : Ctrl + C pour copier'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(mail).then(ok, secours); else secours();
+    });
+    var tf = document.getElementById('favTestFav');
+    tf.href = favoriDeTest(longueur);
+    tf.addEventListener('click', function (e) { e.preventDefault(); });
+  }, 400);
+}
 function initFavoriEvaluation() {
   var btn = document.getElementById('favoriBtn'), ver = document.getElementById('favoriVer'), msg = document.getElementById('favoriMsg');
   if (!btn || favoriInitialise) return;
   favoriInitialise = true;
+  var tb = document.getElementById('favTestBtn');
+  if (tb) tb.addEventListener('click', testerNavigateur);
   btn.addEventListener('click', function (e) {
     e.preventDefault();
     msg.textContent = btn.getAttribute('aria-disabled') === 'true' ? 'Favori indisponible pour le moment.' : 'Faites glisser ce bouton jusque dans la barre de favoris (Ctrl + Maj + B pour l\u2019afficher).';
@@ -4103,6 +4201,7 @@ function initFavoriEvaluation() {
     return r.text();
   }).then(function (src) {
     btn.href = construireFavori(src);
+    favoriLongueur = btn.href.length;
     btn.setAttribute('aria-disabled', 'false');
     var m = /var VERSION = '([^']+)'/.exec(src);
     ver.textContent = 'Version ' + (m ? m[1] : '?') + ' de l\u2019algorithme';
