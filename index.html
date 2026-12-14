@@ -303,6 +303,31 @@ details.section>summary .hint{font-size:12px;color:var(--ft-fg-3);font-weight:40
 .intro-download{margin-top:14px}
 .intro-download a{display:inline-block;background:var(--ft-indigo);color:#fff;text-decoration:none;font-weight:600;font-size:13px;padding:9px 16px;border-radius:8px;transition:background .15s ease}
 .eval-fiche-link{display:inline-block;background:var(--ft-orange);color:#fff;text-decoration:none;font-weight:600;font-size:13px;padding:9px 16px;border-radius:8px;transition:background .15s ease}
+.intro-sub{border:1px solid var(--ft-border);border-radius:8px;background:#fff;margin:10px 0}
+.intro-sub>summary{cursor:pointer;list-style:none;padding:11px 14px;font-weight:700;font-size:13.5px;color:var(--ft-navy);display:flex;align-items:center;gap:8px}
+.intro-sub>summary::-webkit-details-marker{display:none}
+.intro-sub>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ft-indigo);border-bottom:2px solid var(--ft-indigo);transform:rotate(45deg);transition:transform .15s ease;flex:none}
+.intro-sub[open]>summary::after{transform:rotate(-135deg)}
+.intro-sub>summary:hover,.intro-sub>summary:focus-visible{background:var(--ft-sable);border-radius:8px;outline:none}
+.intro-sub-body{padding:2px 16px 14px}
+.intro-sub-body h4{font-size:13px;font-weight:700;color:var(--ft-navy);margin:12px 0 4px}
+.intro-sub-eval{border-left:4px solid var(--ft-jaune-dark)}
+.fav-steps{margin:8px 0 12px;padding-left:22px;line-height:1.6}
+.fav-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:6px 0 8px}
+.bm-btn{display:inline-flex;align-items:center;gap:8px;background:var(--ft-jaune);color:var(--ft-navy);border:2px dashed var(--ft-jaune-dark);border-radius:10px;padding:10px 18px;font-weight:700;font-size:14.5px;text-decoration:none;cursor:grab;user-select:none}
+.bm-btn:hover{background:#FFD978}
+.bm-btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.fav-ver{font-size:12px;color:var(--ft-fg-3)}
+.fav-msg{font-size:12.5px;color:var(--ft-indigo);font-weight:600;min-height:1em}
+.fav-tip{font-size:12.5px;background:var(--ft-jaune-light);border-radius:8px;padding:9px 12px;line-height:1.5;margin:4px 0 0}
+.fiches-consult{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--ft-violet-light);border:1px solid var(--ft-border);border-left:5px solid var(--ft-violet);border-radius:8px;padding:12px 16px;margin:0 0 16px}
+.fiches-consult .fc-ico{font-size:26px;line-height:1}
+.fiches-consult .fc-txt{flex:1;min-width:220px}
+.fiches-consult .fc-titre{font-weight:700;font-size:15px;color:var(--ft-navy)}
+.fiches-consult .fc-sub{font-size:12.5px;color:var(--ft-fg-2);margin-top:2px}
+.fiches-consult .fc-btn{display:inline-block;background:var(--ft-indigo);color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:8px;white-space:nowrap;transition:background .15s ease}
+.fiches-consult .fc-btn:hover,.fiches-consult .fc-btn:focus-visible{background:var(--ft-indigo-dark)}
+.ref-calcul{font-size:12px;color:var(--ft-fg-2);margin-bottom:6px}
 .fiches-clpe-link{display:inline-block;background:var(--ft-indigo);color:#fff;text-decoration:none;font-weight:600;font-size:12.5px;padding:9px 16px;border-radius:8px;margin-top:10px;transition:background .15s ease}
 .fiches-clpe-link:hover{background:var(--ft-indigo-dark)}
 .fiabilite-alerte{font-size:11px;color:#8a5a00;background:#fff4d9;border-radius:4px;padding:5px 8px;margin-top:6px;line-height:1.4}
@@ -727,6 +752,21 @@ footer.site .inner{max-width:86vw;margin:0 auto;padding:16px 24px;font-size:12px
 </style>
 <script data-goatcounter="https://denisft.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+<script>
+/* Site affiché dans une autre page (iframe du tableau de bord RPE, qui a déjà ses propres marges) :
+   mode « intégré » qui supprime les marges latérales du site. Forçable avec ?integre=1 (ou 0). */
+(function () {
+  var forcer = /[?&]integre=([01])/.exec(location.search), integre;
+  try { integre = window.self !== window.top; } catch (e) { integre = true; }
+  if (forcer) integre = forcer[1] === '1';
+  if (integre) document.documentElement.classList.add('integre');
+})();
+</script>
+<style>
+html.integre .site-inner,html.integre .hero-band-inner,html.integre footer.site .inner{max-width:none;padding-left:12px;padding-right:12px}
+html.integre main{max-width:none;padding:12px 12px 32px}
+html.integre .hero-band-inner{padding-top:14px;padding-bottom:14px}
+</style>
 </head>
 <body>
 
@@ -945,60 +985,92 @@ footer.site .inner{max-width:86vw;margin:0 auto;padding:16px 24px;font-size:12px
             <p>Ces données proviennent des fiches action saisies par les CLPE pour documenter les initiatives conduites sur leur territoire. Leur qualité de rédaction en dit long sur la structuration et la capacité de pilotage du réseau local.</p>
             <p class="intro-goal">🎯 <b>L'objectif principal :</b> objectiver le dynamisme des territoires, la prise en compte de l'impact usager dans les actions engagées, et la capacité du réseau à capitaliser sur ses réalisations.</p>
             <h3>📈 Ce que mesurent les fiches action</h3>
-            <p>Cette analyse a été conçue pour :</p>
             <ul>
-              <li>📏 Mesurer la qualité de rédaction et de suivi des fiches action saisies par les CLPE.</li>
-              <li>💡 Distinguer les actions qui ont un effet direct et mesurable sur l'usager final de celles à portée plus institutionnelle.</li>
-              <li>🕒 Identifier les territoires qui capitalisent sur leurs actions (bilans renseignés, enseignements partagés) pour éclairer les autres.</li>
+              <li>📏 La qualité de rédaction et de suivi des fiches action saisies par les CLPE.</li>
+              <li>💡 La part d'actions qui ont un effet direct et mesurable sur leur public, par rapport aux actions à portée plus institutionnelle.</li>
+              <li>🕒 Les territoires qui capitalisent sur leurs actions (bilans renseignés, enseignements partagés) et peuvent éclairer les autres.</li>
             </ul>
-            <p>Un outil dédié permet d'évaluer et d'améliorer la saisie d'une fiche action, isolée ou en lot : <a href="evaluation-fiche-action.html" target="_blank" rel="noopener" class="eval-fiche-link">📄 Évaluez une fiche action en pdf</a>. La même page permet d'installer le favori <b>⭐ Évaluer la fiche action</b>, qui évalue directement une fiche ouverte dans l'outil de consultation des fiches action.</p>
-            <div class="intro-rappel">
-              <h3>📝 Rappel : quelles actions saisir, et quand ?</h3>
-              <p class="rappel-sub">Repères complémentaires, non évalués automatiquement.</p>
-              <h4>Quand saisir une fiche action ?</h4>
-              <p>Dès le lancement de l'action : la fiche devient l'outil de reporting unique, de l'initialisation au bilan, plutôt qu'un compte rendu rédigé une fois l'action terminée.</p>
-              <h4>Quelles actions saisir ?</h4>
-              <ul>
-                <li>Les actions dont vous souhaitez mesurer l'impact ou le retour sur investissement : pour décider d'une reconduction ou d'un passage à l'échelle, ou pour partager les résultats avec les partenaires.</li>
-                <li>Uniquement les actions qui engagent <b>plusieurs acteurs du Réseau pour l'emploi</b>.</li>
-                <li>Pas les actions de l'offre de services courante d'un ou plusieurs opérateurs (ateliers numériques, par exemple), sauf si elles présentent une spécificité : public ciblé, dispositifs mobilisés.</li>
-              </ul>
-              <h4>Une ou plusieurs fiches ?</h4>
-              <ul>
-                <li>Une action répétée à intervalle régulier, avec les mêmes acteurs, la même problématique et les mêmes publics, se saisit <b>une seule fois</b> : précisez sa fréquence et son objectif annuel ; un bilan semestriel ou annuel suffit.</li>
-                <li>Une seule fiche suffit aussi pour un parcours continu en plusieurs étapes. Créez des fiches distinctes lorsque les publics, les partenaires ou les objectifs diffèrent réellement.</li>
-              </ul>
-              <h4>Impliquer les usagers</h4>
-              <ul>
-                <li>Associer les usagers à la construction de l'action permet de s'assurer qu'elle répond à des problématiques concrètes, plutôt qu'à une vision uniquement descendante.</li>
-                <li>Recueillir leurs témoignages, par enquête ou en direct, permet de valoriser l'action avec leurs propres mots, souvent plus parlants qu'un indicateur chiffré seul.</li>
-              </ul>
-            </div>
-            <p class="intro-goal">💡 <b>Astuce : s'inspirer d'actions similaires.</b> Avant de lancer une action, recherchez dans l'<a href="https://pilotage-rpe-fafr.francetravail.org/pilotage-rpe/consulter-une-fiche-action" target="_blank" rel="noopener">outil de consultation des fiches action</a> celles d'autres territoires qui visent les mêmes publics ou répondent à la même problématique : combinez les filtres <b>Publics</b>, <b>Thématiques</b> et <b>Solutions</b>, ou la recherche par mot-clé. Leurs étapes, leurs partenaires et leurs bilans sont autant d'idées à reprendre, et leurs porteurs, des contacts utiles. Le bouton « Partager les critères » permet d'envoyer la recherche à vos partenaires.</p>
-            <h3>📘 Méthodologie - comment le score est calculé</h3>
-            <p>Le score global est calculé sur <b>100 points</b>, à partir de 4 critères pondérés :</p>
-            <p>Pour rester cohérent avec le niveau de maturité, affiché lui aussi sur une échelle de 0 à 4, ce score est ensuite ramené sur cette même échelle (division par 25) partout où il est présenté dans le cockpit.</p>
-            <div class="table-scroll">
-            <table class="method-table">
-              <tr><td class="mw">25&nbsp;%</td><td><b>Score de la description</b></td><td>Complétude des champs, longueur utile de la description et de la problématique (ni trop courte, ni trop longue), clarté rédactionnelle (longueur de phrase, richesse du vocabulaire), présence de verbes d'action, absence de jargon flou, titre concis, ciblage resserré (publics, thématiques, solutions). Bonus de 5 points si la fiche indique le cadre dans lequel elle s'inscrit (convergence des instances).</td></tr>
-              <tr><td class="mw">30&nbsp;%</td><td><b>Impact usager</b></td><td>Présence d'objectifs chiffrés et datés, pertinence des indicateurs de suivi et de résultat, ciblage de publics prioritaires (QPV, ZRR, jeunes, DELD...), niveau d'impact visé (simple information &lt; levée de freins &lt; accès à l'emploi), nombre de bénéficiaires renseigné, quelle que soit sa valeur (il traduit l'ambition de l'action ; un petit nombre peut correspondre à un test avant passage à l'échelle). Fortement réduit si l'action n'identifie aucun public (aucune case cochée, ou seulement « Autre(s) »).</td></tr>
-              <tr><td class="mw">25&nbsp;%</td><td><b>Bilan et valorisation</b></td><td>Non calculé tant que le bilan n'est pas renseigné (et non exigé tant que l'échéance de l'action n'est pas atteinte). Une fois rempli : taux de réalisation par rapport aux objectifs, profondeur du retour d'expérience (réussites, difficultés, conditions de réplicabilité), reconduction/transposition envisagées, présence de témoignages ou de pièces jointes.</td></tr>
-              <tr><td class="mw">20&nbsp;%</td><td><b>Caractère innovant</b></td><td>Les actions sont regroupées par similarité (thématique, solutions mobilisées, contenu) ; une action difficile à rattacher à un groupe existant, ou dont le vocabulaire se distingue du reste du réseau, est jugée plus innovante.</td></tr>
-            </table>
-            </div>
-            <p style="margin-top:10px">Un critère non évalué (bilan non renseigné, notamment) n'entre pas dans le score global : les poids des autres critères sont alors reproportionnés pour totaliser 100&nbsp;%, plutôt que de compter comme 0.</p>
-            <h3>🎯 Référentiel des points forts et axes de progrès</h3>
-            <p>Chaque fiche est aussi examinée sur <b>20 critères de qualité</b>, identiques pour une fiche isolée et pour un lot. Chaque critère est noté de 0 à 100&nbsp;% et possède deux seuils propres, calibrés sur 1&nbsp;527 fiches du réseau (septembre 2026) : sous le premier, 🔴 <b>axe de progrès</b> ; à partir du second, 🟢 <b>point fort</b> ; entre les deux, 🟠 <b>à consolider</b>.</p>
-            <ul>
-              <li><b>Critères socle</b> (titre, impact usager, diversité des acteurs, auto-évaluation de l'efficacité, saisie au fil de l'eau) : atteints par la grande majorité des fiches, ils peuvent signaler un axe de progrès mais jamais un point fort.</li>
-              <li><b>Critères bonus</b> (nombre de bénéficiaires, cadre dans lequel s'inscrit l'action) : valorisés comme point fort lorsqu'ils sont renseignés, jamais comptés comme axe de progrès.</li>
-              <li><b>Rôles des acteurs</b> : part des acteurs associés dont le rôle est décrit dans le champ «&nbsp;Rôles&nbsp;», pour vérifier que chacun sait ce qu'il doit faire.</li>
-              <li><b>Efficacité</b> : attendue dès que le bilan est saisi, elle atteste a minima d'une évaluation qualitative de l'action.</li>
-              <li><b>Saisie au fil de l'eau</b> : une fiche créée après la fin de sa première étape, ou jamais mise à jour depuis sa création, signale un usage de l'outil comme support final plutôt que comme reporting au fil de l'eau.</li>
-              <li>Un critère non applicable (étapes et suivi d'une action de 60 jours ou moins, bilan avant l'échéance) n'est ni l'un ni l'autre. Chaque fiche reçoit au moins un point fort et un axe de progrès, et un même critère n'est jamais les deux à la fois.</li>
-            </ul>
-            <p>Ces constats portent sur la <b>qualité de la fiche</b> (documentation, pilotage, capitalisation), pas sur l'efficacité réelle de l'action. Le détail des critères, seuils et modes de calcul est disponible dans la note méthodologique de l'<a href="evaluation-fiche-action.html" target="_blank" rel="noopener">outil d'évaluation des fiches action</a>.</p>
-            <p style="margin-bottom:0">L'outil repose sur des règles simples (comptages, mots-clés, seuils) et non sur un modèle d'intelligence artificielle : il donne une indication utile pour progresser sur la forme de la saisie, pas un jugement définitif sur la valeur de l'action.</p>
+
+            <details class="intro-sub intro-sub-eval">
+              <summary>⭐ Évaluer une fiche action dans l'outil de consultation</summary>
+              <div class="intro-sub-body">
+                <p>Installez une fois le favori <b>Évaluer la fiche action</b> : il ajoute un bouton <b>Évaluer la fiche</b> sur chaque fiche ouverte dans l'<a href="https://pilotage-rpe-fafr.francetravail.org/pilotage-rpe/consulter-une-fiche-action" target="_blank" rel="noopener">outil de consultation des fiches action</a> et affiche le score, les points forts et les axes de progrès de la fiche. Aucune donnée ne quitte votre navigateur.</p>
+                <ol class="fav-steps">
+                  <li>Affichez la <b>barre de favoris</b> de votre navigateur : <b>Ctrl + Maj + B</b>.</li>
+                  <li><b>Faites glisser</b> le bouton jaune ci-dessous dans cette barre, puis relâchez.</li>
+                  <li>Dans l'outil de consultation, ouvrez une fiche (« Plus d'informations »), puis cliquez sur le favori. Le bouton <b>Évaluer la fiche</b> reste ensuite disponible sur les fiches suivantes, jusqu'au rechargement de la page.</li>
+                </ol>
+                <div class="fav-row">
+                  <a class="bm-btn" id="favoriBtn" href="#" draggable="true" aria-disabled="true" title="Faites-moi glisser vers la barre de favoris">⭐ Évaluer la fiche action</a>
+                  <span class="fav-ver" id="favoriVer">Préparation du favori…</span>
+                </div>
+                <div class="fav-msg" id="favoriMsg" role="status"></div>
+                <p class="fav-tip">Le bouton ne réagit pas au clic, c'est normal : il faut le <b>faire glisser</b>. Navigateurs conseillés : Edge ou Chrome. Quand l'algorithme évolue (numéro de version ci-dessus), supprimez l'ancien favori et réinstallez-le.</p>
+              </div>
+            </details>
+
+            <details class="intro-sub">
+              <summary>📝 Quelles actions saisir, et quand ?</summary>
+              <div class="intro-sub-body">
+                <p class="rappel-sub">Repères complémentaires, non évalués automatiquement.</p>
+                <h4>Quand saisir une fiche action ?</h4>
+                <p>Dès le lancement de l'action : la fiche devient l'outil de reporting unique, de l'initialisation au bilan, plutôt qu'un compte rendu rédigé une fois l'action terminée.</p>
+                <h4>Quelles actions saisir ?</h4>
+                <ul>
+                  <li>Les actions dont vous souhaitez mesurer l'impact ou le retour sur investissement : pour décider d'une reconduction ou d'un passage à l'échelle, ou pour partager les résultats avec les partenaires.</li>
+                  <li>Uniquement les actions qui engagent <b>plusieurs acteurs du Réseau pour l'emploi</b>.</li>
+                  <li>Pas les actions de l'offre de services courante d'un ou plusieurs opérateurs (ateliers numériques, par exemple), sauf si elles présentent une spécificité : public ciblé, dispositifs mobilisés.</li>
+                </ul>
+                <h4>Une ou plusieurs fiches ?</h4>
+                <ul>
+                  <li>Une action répétée à intervalle régulier, avec les mêmes acteurs, la même problématique et les mêmes publics, se saisit <b>une seule fois</b> : précisez sa fréquence et son objectif annuel ; un bilan semestriel ou annuel suffit.</li>
+                  <li>Une seule fiche suffit aussi pour un parcours continu en plusieurs étapes. Créez des fiches distinctes lorsque les publics, les partenaires ou les objectifs diffèrent réellement.</li>
+                </ul>
+                <h4>Impliquer les usagers</h4>
+                <ul>
+                  <li>Associer les usagers à la construction de l'action permet de s'assurer qu'elle répond à des problématiques concrètes, plutôt qu'à une vision uniquement descendante.</li>
+                  <li>Recueillir leurs témoignages, par enquête ou en direct, permet de valoriser l'action avec leurs propres mots, souvent plus parlants qu'un indicateur chiffré seul.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="intro-sub">
+              <summary>💡 S'inspirer d'actions similaires</summary>
+              <div class="intro-sub-body">
+                <p>Avant de lancer une action, recherchez dans l'<a href="https://pilotage-rpe-fafr.francetravail.org/pilotage-rpe/consulter-une-fiche-action" target="_blank" rel="noopener">outil de consultation des fiches action</a> celles d'autres territoires qui visent les mêmes publics ou répondent à la même problématique : combinez les filtres <b>Publics</b>, <b>Thématiques</b> et <b>Solutions</b>, ou la recherche par mot-clé. Leurs étapes, leurs partenaires et leurs bilans sont autant d'idées à reprendre, et leurs porteurs, des contacts utiles. Le bouton « Partager les critères » permet d'envoyer la recherche à vos partenaires.</p>
+              </div>
+            </details>
+
+            <details class="intro-sub">
+              <summary>📘 Méthodologie : comment le score est calculé</summary>
+              <div class="intro-sub-body">
+                <p>Le score global est calculé sur <b>100 points</b>, à partir de 4 critères pondérés. Pour rester cohérent avec le niveau de maturité, il est ensuite ramené sur 4 (division par 25) partout où il est présenté dans le cockpit.</p>
+                <div class="table-scroll">
+                <table class="method-table">
+                  <tr><td class="mw">25&nbsp;%</td><td><b>Score de la description</b></td><td>Complétude des champs, longueur utile de la description et de la problématique (ni trop courte, ni trop longue), clarté rédactionnelle (longueur de phrase, richesse du vocabulaire), présence de verbes d'action, absence de jargon flou, titre concis, ciblage resserré (publics, thématiques, solutions). Bonus de 5 points si la fiche indique le cadre dans lequel elle s'inscrit (convergence des instances).</td></tr>
+                  <tr><td class="mw">30&nbsp;%</td><td><b>Impact usager</b></td><td>Présence d'objectifs chiffrés et datés, pertinence des indicateurs de suivi et de résultat, ciblage de publics prioritaires (QPV, ZRR, jeunes, DELD...), niveau d'impact visé (simple information &lt; levée de freins &lt; accès à l'emploi), nombre de bénéficiaires renseigné, quelle que soit sa valeur (il traduit l'ambition de l'action ; un petit nombre peut correspondre à un test avant passage à l'échelle). Fortement réduit si l'action n'identifie aucun public (aucune case cochée, ou seulement « Autre(s) »).</td></tr>
+                  <tr><td class="mw">25&nbsp;%</td><td><b>Bilan et valorisation</b></td><td>Non calculé tant que le bilan n'est pas renseigné (et non exigé tant que l'échéance de l'action n'est pas atteinte). Une fois rempli : taux de réalisation par rapport aux objectifs, profondeur du retour d'expérience (réussites, difficultés, conditions de réplicabilité), reconduction et transposition envisagées, liens de valorisation (article, vidéo, site, post).</td></tr>
+                  <tr><td class="mw">20&nbsp;%</td><td><b>Caractère innovant</b></td><td>Calculé à l'échelle du réseau, en comparant chaque fiche aux autres : une action dont le vocabulaire se distingue du reste du réseau est jugée plus innovante. Non calculé pour une fiche évaluée seule (favori).</td></tr>
+                </table>
+                </div>
+                <p style="margin-top:10px">Un critère non évalué (bilan non renseigné, notamment) n'entre pas dans le score global : les poids des autres critères sont reproportionnés pour totaliser 100&nbsp;%, plutôt que de compter comme 0.</p>
+                <p style="margin-bottom:0">L'outil repose sur des règles simples (comptages, mots-clés, seuils) et non sur un modèle d'intelligence artificielle : il donne une indication utile pour progresser sur la forme de la saisie, pas un jugement définitif sur la valeur de l'action.</p>
+              </div>
+            </details>
+
+            <details class="intro-sub" id="fichesRefInlineDetails">
+              <summary>🎯 Référentiel des 20 critères : points forts et axes de progrès</summary>
+              <div class="intro-sub-body">
+                <ul>
+                  <li><b>Rôles des acteurs</b> : idéalement, chaque acteur coché a un rôle clairement décrit dans le champ «&nbsp;Rôles&nbsp;».</li>
+                  <li><b>Moyens</b> : sans ressource mobilisable, recherchez les aides locales, départementales ou régionales existantes ; sans moyens humains et financiers, le retour sur investissement sera difficile à mesurer dans le bilan.</li>
+                  <li><b>Valorisation</b> : un lien vers un article de presse, une vidéo, un site web ou un post LinkedIn dans le bilan concrétise la communication faite et ses retombées en termes d'image.</li>
+                  <li><b>Saisie au fil de l'eau</b> : une fiche créée après la fin de sa première étape, ou jamais mise à jour depuis sa création, signale un usage de l'outil comme support final plutôt que comme reporting.</li>
+                  <li>Un critère non applicable (étapes et suivi d'une action de 60 jours ou moins, bilan avant l'échéance) n'est ni l'un ni l'autre. Chaque fiche reçoit au moins un point fort et un axe de progrès, et un même critère n'est jamais les deux à la fois.</li>
+                </ul>
+                <div id="fichesRefInline"></div>
+              </div>
+            </details>
           </div>
         </details>
       </div>
@@ -1125,9 +1197,9 @@ footer.site .inner{max-width:86vw;margin:0 auto;padding:16px 24px;font-size:12px
         </div>
 
         <div class="tab-panel" data-brick="fiches" id="panelFiches" style="display:none">
+          <div id="fichesClpeLink"></div>
           <div class="section-title" data-guide-key="fiches-principaux" role="button" tabindex="0">Principaux résultats<span class="section-title-ico">ℹ️</span></div>
           <div class="hero-row-horiz" id="fichesHero"></div>
-          <div id="fichesClpeLink"></div>
           <div class="fiches-grid">
             <div class="fiches-radar-col">
               <div class="section-title" data-guide-key="fiches-score" role="button" tabindex="0">Score par critère<span class="section-title-ico">ℹ️</span></div>
@@ -1489,12 +1561,63 @@ var META = {};
 var ALL = [];
 var sourceLastModified = { maturite: null, freq: null, fiches: null, perf: null };
 var CT_DATE_IDS = { maturite: 'ctDateMaturite', fiches: 'ctDateFiches', perf: 'ctDatePerf', freq: 'ctDateFreq' };
+/* Date des données elles-mêmes (prioritaire sur la date de mise à jour du fichier) :
+   - maturité : réponse la plus récente au questionnaire (RecordedDate) ;
+   - fiches action : création de la fiche la plus récente (colonne date_derniere_creation) ;
+   - fréquentation : dernier jour (dimanche) de la semaine la plus récente ;
+   - performance relative : mois de calcul (colonne facultative MOIS_CALCUL de clpe_tae_tpe.csv,
+     au format AAAA-MM ou MM/AAAA).
+   À défaut, repli sur la date du dernier commit GitHub du fichier source. */
+var sourceDataDate = { maturite: null, freq: null, fiches: null, perf: null };
+var MOIS_LONGS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 function updateDataUpdatedLabel() {
   Object.keys(CT_DATE_IDS).forEach(function (brick) {
-    var d = sourceLastModified[brick];
     var el = document.getElementById(CT_DATE_IDS[brick]);
-    if (el) el.textContent = 'Actualisé le ' + (d ? d.toLocaleDateString('fr-FR') : CONFIG.dataUpdatedAt);
+    if (!el) return;
+    var dd = sourceDataDate[brick];
+    if (dd) { el.textContent = dd.libelle; el.title = dd.aide; return; }
+    var d = sourceLastModified[brick];
+    el.textContent = 'Actualisé le ' + (d ? d.toLocaleDateString('fr-FR') : CONFIG.dataUpdatedAt);
+    el.title = 'Date de mise à jour du fichier source';
   });
+}
+function maxDate(list) {
+  var best = null;
+  list.forEach(function (d) {
+    var dt = d instanceof Date ? d : (d ? new Date(d) : null);
+    if (dt && !isNaN(dt.getTime()) && (!best || dt > best)) best = dt;
+  });
+  return best;
+}
+/* Dimanche de la semaine ISO AAAA-Wnn. */
+function isoWeekSunday(semaine) {
+  var p = /^(\d{4})-W(\d{1,2})$/.exec(String(semaine || '').trim());
+  if (!p) return null;
+  var y = +p[1], w = +p[2];
+  var simple = new Date(y, 0, 1 + (w - 1) * 7);
+  var dow = simple.getDay() || 7;
+  var monday = new Date(simple); monday.setDate(simple.getDate() - dow + 1);
+  var sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  return sunday;
+}
+/* Mois de calcul : « 2026-06 », « 06/2026 » ou « 202606 » -> Date du 1er du mois. */
+function parseMoisCalcul(v) {
+  var t = String(v || '').trim(), m;
+  if ((m = /^(\d{4})[-\/]?(\d{1,2})$/.exec(t))) return new Date(+m[1], +m[2] - 1, 1);
+  if ((m = /^(\d{1,2})[-\/](\d{4})$/.exec(t))) return new Date(+m[2], +m[1] - 1, 1);
+  return null;
+}
+function computeDataDates() {
+  var fr = function (d) { return d.toLocaleDateString('fr-FR'); };
+  var dm = maxDate(ALL.map(function (r) { return r.date; }));
+  sourceDataDate.maturite = dm ? { libelle: 'Données au ' + fr(dm), aide: 'Date de la réponse la plus récente au questionnaire' } : null;
+  var df = maxDate(FICHES_DATA.map(function (r) { return r.dateDerniere; }));
+  sourceDataDate.fiches = df ? { libelle: 'Données au ' + fr(df), aide: 'Date de création de la fiche action la plus récente' } : null;
+  var dq = maxDate(SESSIONS_WEEK_DATA.map(function (r) { return isoWeekSunday(r.semaine); }));
+  sourceDataDate.freq = dq ? { libelle: 'Données au ' + fr(dq), aide: 'Dernier jour de la semaine de fréquentation la plus récente' } : null;
+  var dp = maxDate(PERF_DATA.map(function (r) { return parseMoisCalcul(r.moisCalcul); }));
+  sourceDataDate.perf = dp ? { libelle: 'Données de ' + MOIS_LONGS[dp.getMonth()] + ' ' + dp.getFullYear(), aide: 'Mois de calcul des taux d\u2019accès et de présence en emploi' } : null;
+  updateDataUpdatedLabel();
 }
 /* Date de mise à jour = date du dernier commit GitHub ayant touché le fichier source
    concerné (via l'API GitHub), et non l'en-tête HTTP Last-Modified renvoyé par GitHub Pages
@@ -3377,9 +3500,14 @@ function renderFiches() {
   var codeClpe = state.clpe ? (rows.map(function (r) { return r.codeClpe; }).filter(Boolean)[0] || null) : null;
   var linkHost = document.getElementById('fichesClpeLink');
   if (linkHost) {
+    /* Bandeau d'accès à l'outil de consultation : filtré sur le CLPE sélectionné (paramètre clpe=),
+       sinon accès général (l'outil ne propose pas de filtre direct par région ou département). */
+    var urlConsult = 'https://pilotage-rpe-fafr.francetravail.org/pilotage-rpe/consulter-une-fiche-action';
     linkHost.innerHTML = codeClpe
-      ? '<a class="btn-reset fiches-clpe-link" href="https://pilotage-rpe-fafr.francetravail.org/pilotage-rpe/consulter-une-fiche-action?clpe=' + esc(codeClpe) + '" target="_blank" rel="noopener">📋 Voir les fiches action en cours de ce CLPE</a>'
-      : '';
+      ? '<div class="fiches-consult"><span class="fc-ico" aria-hidden="true">📋</span><div class="fc-txt"><div class="fc-titre">Consulter les fiches action de ' + esc(state.clpe) + '</div><div class="fc-sub">Ouvre l\u2019outil de consultation filtré sur ce CLPE : détail des actions, étapes, partenaires et bilans.</div></div>' +
+        '<a class="fc-btn" href="' + urlConsult + '?clpe=' + esc(codeClpe) + '" target="_blank" rel="noopener">Voir les fiches action ↗</a></div>'
+      : '<div class="fiches-consult"><span class="fc-ico" aria-hidden="true">📋</span><div class="fc-txt"><div class="fc-titre">Consulter les fiches action</div><div class="fc-sub">' + (state.clpe ? 'Code de ce CLPE introuvable : ouvrez l\u2019outil et filtrez sur le territoire.' : 'Sélectionnez un CLPE pour ouvrir directement ses fiches, ou parcourez celles du réseau avec les filtres de l\u2019outil.') + '</div></div>' +
+        '<a class="fc-btn" href="' + urlConsult + '" target="_blank" rel="noopener">Ouvrir l\u2019outil de consultation ↗</a></div>';
   }
   var colors = [cssVar('--ft-indigo'), cssVar('--ft-violet'), cssVar('--ft-bleu'), cssVar('--ft-jaune-dark')];
   var axes = FICHES_CRITERIA.map(function (c, i) { return { label: c.label, value: rows.length ? avg(rows.map(function (r) { return r[c.id]; })) : 0, max: 4, color: colors[i] }; });
@@ -3816,71 +3944,71 @@ function percentileOf(sortedArr, p) {
   return sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (idx - lo);
 }
 /* Référentiel des fiches action affiché dans la popup "Points forts et préconisations".
-   Copie de la constante REFERENTIEL de evaluation-fiche-action.html (critères, seuils
+   Copie de la constante REFERENTIEL de evaluation-fiche-action-module.js (critères, seuils
    calibrés sur 1 527 fiches en septembre 2026, libellés) : à maintenir identique.
    seuilFort null = critère socle (jamais point fort) ; seuilAxe null = critère bonus
    (jamais axe de progrès). */
 var FICHES_REFERENTIEL = [
   { domaine: 'Décrire et cadrer l\u2019action', criteres: [
-    { key: 'description', attendu: "Déroulé concret : contenu, modalités, calendrier, lieux (≥ 60 mots)", axe: 0.6, fort: 0.95, label: "Action décrite en détail",
+    { key: 'description', calcul: "50 % longueur de la description (plein score à 60 mots) + 50 % clarté de rédaction (longueur des phrases, richesse du vocabulaire).", attendu: "Déroulé concret : contenu, modalités, calendrier, lieux (≥ 60 mots)", axe: 0.6, fort: 0.95, label: "Action décrite en détail",
       pf: "La description détaille concrètement le déroulé de l'action (contenu, modalités, calendrier) dans une rédaction lisible.",
       preco: "Détaillez ce que l'action fait concrètement : contenu, modalités, calendrier, lieux. Visez au moins 60 mots, en phrases courtes." },
-    { key: 'problematique', attendu: "Qui est concerné, quelle difficulté (≈ 40 mots)", axe: 0.6, fort: 0.95, label: "Besoin clairement exposé",
+    { key: 'problematique', calcul: "50 % longueur de la problématique (plein score à 40 mots) + 50 % clarté de rédaction.", attendu: "Qui est concerné, quelle difficulté (≈ 40 mots)", axe: 0.6, fort: 0.95, label: "Besoin clairement exposé",
       pf: "La problématique expose de façon développée et lisible le besoin auquel répond l'action : qui est concerné et quelle difficulté il rencontre.",
       preco: "La problématique est trop courte ou peu lisible : exposez en quelques phrases (40 mots environ) le besoin auquel répond l'action, qui est concerné et quelle difficulté il rencontre." },
-    { key: 'diagnostic', attendu: "Diagnostic appuyé sur des éléments du territoire, sans reprendre la description", axe: 0.6, fort: 0.9, label: "Constat distinct de la solution",
+    { key: 'diagnostic', calcul: "1 − (recouvrement du vocabulaire entre problématique et description ÷ 50 %). Non applicable si l'un des deux champs fait moins de 10 mots.", attendu: "Diagnostic appuyé sur des éléments du territoire, sans reprendre la description", axe: 0.6, fort: 0.9, label: "Constat distinct de la solution",
       pf: "La problématique ne reprend pas les termes de la description : le constat de départ est posé indépendamment de la solution retenue, ce qui objective le diagnostic.",
       preco: "La problématique reprend en grande partie les mots de la description : elle décrit la solution plutôt que le constat. Appuyez-la sur des éléments propres au territoire (chiffres, observations des acteurs), sans parler de l'action." },
-    { key: 'ciblage', attendu: "< 3 publics (un public entier ou certaines de ses catégories, pas les deux), ≤ 4 thématiques, < 5 solutions cochés", axe: 0.55, fort: 0.95, label: "Action focalisée",
+    { key: 'ciblage', calcul: "1 − pénalités : 3 publics ou plus (jusqu'à −0,35 ; les précisions QPV, zone rurale, filière ne comptent pas), plus de 4 thématiques (jusqu'à −0,30), 5 solutions ou plus (jusqu'à −0,35). Un ensemble coché avec certaines de ses catégories (Demandeurs d'emploi ( tous ) + RSA, Entreprises ( toutes ) + PME...) compte comme la pénalité maximale sur les publics et plafonne le score à 50 % : l'action n'est pas ciblée.", attendu: "< 3 publics (un public entier ou certaines de ses catégories, pas les deux), ≤ 4 thématiques, < 5 solutions cochés", axe: 0.55, fort: 0.95, label: "Action focalisée",
       pf: "Peu de publics, de thématiques et de solutions sont cochés, sans mélanger un public entier et ses catégories : l'action vise un périmètre précis.",
       preco: "Trop de cases sont cochées, ou un public est coché à la fois en entier et par catégories : choisissez soit l'ensemble (Demandeurs d'emploi ( tous ), Entreprises ( toutes )), soit les seules catégories visées, et limitez les publics (moins de 3), les thématiques (4 au plus) et les solutions (moins de 5) à celles qui sont au cœur de l'action." },
-    { key: 'etapes', attendu: "Au moins 3 étapes, chacune expliquée", axe: 0.6, fort: 1, label: "Mise en œuvre jalonnée",
+    { key: 'etapes', calcul: "50 % nombre d'étapes (plein score à 3) + 50 % détail moyen par étape (plein score à 12 mots). Non applicable aux actions de 60 jours ou moins.", attendu: "Au moins 3 étapes, chacune expliquée", axe: 0.6, fort: 1, label: "Mise en œuvre jalonnée",
       pf: "Au moins 3 étapes de mise en œuvre sont décrites, chacune avec une explication : le calendrier de l'action est lisible.",
       preco: "Pour une action de plus de 60 jours, décrivez au moins 3 étapes, chacune en une phrase d'une douzaine de mots : une date seule ne suffit pas." },
-    { key: 'titre', attendu: "Titre de 12 mots maximum", axe: 0.6, fort: null, label: "Titre concis",
+    { key: 'titre', calcul: "Plein score jusqu'à 12 mots, puis décroissance linéaire jusqu'à 0 à 24 mots.", attendu: "Titre de 12 mots maximum", axe: 0.6, fort: null, label: "Titre concis",
       preco: "Le titre dépasse 12 mots : raccourcissez-le pour qu'il reste lisible dans les listes et les tableaux de bord, en renvoyant les détails à la description." }
   ] },
   { domaine: 'Mesurer l\u2019impact', criteres: [
-    { key: 'resultats', attendu: "Cible chiffrée assortie d'une échéance", axe: 0.45, fort: 0.75, label: "Objectifs chiffrés et datés",
+    { key: 'resultats', calcul: "60 % longueur des indicateurs de résultat (plein score à 20 mots) + 20 % clarté (si 6 mots ou plus) + 20 % si un objectif à la fois chiffré (nombre, taux, pourcentage) et daté (échéance, durée, période) est détecté dans les indicateurs de suivi ou de résultat.", attendu: "Cible chiffrée assortie d'une échéance", axe: 0.45, fort: 0.75, label: "Objectifs chiffrés et datés",
       pf: "Les indicateurs de résultat fixent une cible chiffrée assortie d'une échéance (ex. « 80 % en emploi à 6 mois ») : l'atteinte des objectifs pourra être vérifiée.",
       preco: "Les indicateurs de résultat sont absents, vagues ou sans échéance : fixez une cible chiffrée (nombre, taux) et une date ou une durée (ex. « 30 entrées en formation d'ici juin »)." },
-    { key: 'suivi', attendu: "Avancement mesuré en cours d'action, distinct des résultats", axe: 0.6, fort: 1, label: "Indicateurs de suivi définis",
+    { key: 'suivi', calcul: "Longueur des indicateurs de suivi (plein score à 15 mots). Non applicable aux actions de 60 jours ou moins.", attendu: "Avancement mesuré en cours d'action, distinct des résultats", axe: 0.6, fort: 1, label: "Indicateurs de suivi définis",
       pf: "Des indicateurs mesurent l'avancement de l'action pendant son déroulement (participants, ateliers réalisés, entretiens...).",
       preco: "Pour une action de plus de 60 jours, précisez comment son avancement sera mesuré en cours de route (nombre de participants, d'ateliers, d'entretiens...), distinctement des résultats finaux." },
-    { key: 'impact_usager', attendu: "Au moins un public identifié : personnes, entreprises ou partenaires (pas seulement « Autre(s) »)", axe: 0.6, fort: null, label: "Public visé identifié",
+    { key: 'impact_usager', calcul: "1 si au moins un public est identifié : personnes (demandeurs d'emploi, jeunes, salariés...), entreprises, employeurs ou partenaires (professionnels de l'insertion, décideurs / financeurs) ; 0 si aucun public n'est coché ou seulement « Autre(s) ».", attendu: "Au moins un public identifié : personnes, entreprises ou partenaires (pas seulement « Autre(s) »)", axe: 0.6, fort: null, label: "Public visé identifié",
       preco: "Aucun public n'est identifié (aucune case cochée, ou seulement « Autre(s) ») : cochez les personnes, les entreprises ou les partenaires à qui l'action bénéficie." },
-    { key: 'beneficiaires', attendu: "Nombre de bénéficiaires renseigné", axe: null, fort: 1, label: "Ambition chiffrée",
+    { key: 'beneficiaires', calcul: "Bonus : 1 si le nombre de bénéficiaires est renseigné, quelle que soit sa valeur (un petit nombre peut correspondre à un test avant passage à l'échelle). Non évalué sinon (jamais un axe de progrès).", attendu: "Nombre de bénéficiaires renseigné", axe: null, fort: 1, label: "Ambition chiffrée",
       pf: "Le nombre de bénéficiaires est renseigné : la fiche affiche l'ambition de l'action, même modeste (un petit volume peut correspondre à un test avant passage à l'échelle)." }
   ] },
   { domaine: 'Mobiliser et organiser les acteurs', criteres: [
-    { key: 'roles', attendu: "Un rôle clairement identifié pour chaque acteur coché", axe: 0.35, fort: 0.75, label: "Qui fait quoi",
+    { key: 'roles', calcul: "Acteurs cochés dont le rôle est décrit dans le champ « Rôles » (nom de l'acteur, sigle ou variantes usuelles), rapportés à l'ensemble des acteurs cochés : idéalement, chaque acteur identifié a un rôle. 0 si le champ fait moins de 3 mots. Non applicable si aucun acteur identifiable n'est coché.", attendu: "Un rôle clairement identifié pour chaque acteur coché", axe: 0.35, fort: 0.75, label: "Qui fait quoi",
       pf: "Le champ « Rôles » décrit la contribution d'au moins trois acteurs cochés sur quatre : la répartition des tâches est explicite.",
       preco: "Le champ « Rôles » ne décrit pas la contribution de chaque acteur coché : idéalement, chaque acteur identifié a un rôle clairement décrit (repérage, locaux, financement, animation...), plutôt qu'une formule collective comme « co-pilotage »." },
-    { key: 'diversite_acteurs', attendu: "Partenaires pertinents associés et cochés", axe: 0.6, fort: null, label: "Partenariat étendu",
+    { key: 'diversite_acteurs', calcul: "Nombre d'acteurs de l'équipe et du partenariat (plein score à 6).", attendu: "Partenaires pertinents associés et cochés", axe: 0.6, fort: null, label: "Partenariat étendu",
       preco: "Peu d'acteurs sont associés : identifiez les partenaires qui pourraient renforcer l'action (entreprises, associations, formation, collectivités...) et cochez-les s'ils y contribuent." },
-    { key: 'cadre', attendu: "Cadre dans lequel s'inscrit l'action indiqué", axe: null, fort: 1, label: "Convergence des instances",
+    { key: 'cadre', calcul: "Bonus : 1 si la question « Cette action s'inscrit-elle dans le cadre de : » est renseignée. Non évalué sinon (jamais un axe de progrès). Apporte aussi un bonus de 5 points au score de la description.", attendu: "Cadre dans lequel s'inscrit l'action indiqué", axe: null, fort: 1, label: "Convergence des instances",
       pf: "La fiche indique le cadre dans lequel s'inscrit l'action (question « Cette action s'inscrit-elle dans le cadre de ») : une bonne pratique de convergence entre les instances du réseau." }
   ] },
   { domaine: 'Suivre et valoriser dans la durée', criteres: [
-    { key: 'maj', attendu: "Mise à jour récente, ou action close", axe: 0.35, fort: 0.9, label: "Fiche actualisée",
+    { key: 'maj', calcul: "Fiche terminée ou abandonnée : 1 (statut à jour, le bilan est évalué à part) ; sinon 1 − (jours depuis la dernière mise à jour ÷ 365).", attendu: "Mise à jour récente, ou action close", axe: 0.35, fort: 0.9, label: "Fiche actualisée",
       pf: "La fiche a été mise à jour récemment, ou l'action est close (terminée ou abandonnée) : son statut reflète la réalité.",
       preco: "La dernière mise à jour date de plusieurs mois : actualisez le statut et l'avancement à chaque jalon franchi." },
-    { key: 'fil_eau', attendu: "Saisie dès le démarrage, mise à jour à chaque jalon", axe: 0.6, fort: null, label: "Fiche tenue au fil de l'eau",
+    { key: 'fil_eau', calcul: "Deux contrôles, chacun compté s'il est applicable : la fiche a été créée au plus tard à la date de fin de l'étape 1 (pas de saisie a posteriori) ; elle a été mise à jour au moins une fois après le jour de sa création (contrôle appliqué aux fiches créées depuis plus de 30 jours). Score = part des contrôles respectés. Non applicable si aucune de ces dates n'est disponible.", attendu: "Saisie dès le démarrage, mise à jour à chaque jalon", axe: 0.6, fort: null, label: "Fiche tenue au fil de l'eau",
       preco: "La fiche a été saisie après le démarrage de l'action ou n'a jamais été mise à jour depuis sa création : l'outil peut servir de reporting au fil de l'eau, en complément des outils de suivi utilisés pendant l'action, plutôt que de support final rempli une fois l'action terminée. Mettez-la à jour à chaque étape, puis a posteriori pour saisir un bilan à chaud et, pour les actions de plus grande envergure, un bilan à froid." },
-    { key: 'bilan', attendu: "Résultats chiffrés, ce qui a fonctionné ou non", axe: 0.35, fort: 0.75, label: "Bilan analytique",
+    { key: 'bilan', calcul: "Bilan vide (moins de 5 mots) : 0, plafonné à 0,1 si l'action est terminée, abandonnée ou si la date de fin est dépassée ; sinon bilan analytique : 40 % longueur (plein score à 60 mots) + 20 % clarté + 20 % résultats chiffrés + 20 % retour d'expérience (ce qui a fonctionné ou non). Non applicable si le bilan est vide et que l'action est en cours avant son échéance.", attendu: "Résultats chiffrés, ce qui a fonctionné ou non", axe: 0.35, fort: 0.75, label: "Bilan analytique",
       pf: "Le bilan chiffre les résultats obtenus et explique ce qui a fonctionné ou non : il peut éclairer d'autres territoires.",
       preco: "L'action est close ou échue et le bilan est absent ou succinct : chiffrez les résultats obtenus et expliquez ce qui a fonctionné et ce qui n'a pas fonctionné." },
-    { key: 'efficacite', attendu: "Note de 0 à 10 attribuée", axe: 0.6, fort: null, label: "Efficacité auto-évaluée",
+    { key: 'efficacite', calcul: "Applicable lorsque le bilan est saisi : 1 si l'efficacité de l'action est auto-évaluée (note de 0 à 10), 0 sinon. Non évalué si la note n'apparaît pas sur la fiche.", attendu: "Note de 0 à 10 attribuée", axe: 0.6, fort: null, label: "Efficacité auto-évaluée",
       preco: "Le bilan est saisi mais l'efficacité n'est pas notée : attribuez une note de 0 à 10, trace minimale d'une évaluation qualitative." },
-    { key: 'valorisation', attendu: "Reconduction, transposabilité, diffusion, lien vers un article, une vidéo ou un post", axe: 0.6, fort: 0.8, label: "Suites de l'action précisées",
+    { key: 'valorisation', calcul: "Reconduction (oui 40 %, peut-être 20 %) + transposition (oui 40 %) + texte de valorisation (40 % à 15 mots) + lien vers un article de presse, une vidéo, un site web, un post LinkedIn... (20 %), plafonné à 100 %. Non applicable si aucune de ces informations n'est renseignée.", attendu: "Reconduction, transposabilité, diffusion, lien vers un article, une vidéo ou un post", axe: 0.6, fort: 0.8, label: "Suites de l'action précisées",
       pf: "La fiche indique si l'action sera reconduite, si elle est transposable ailleurs et comment elle a été diffusée (lien vers un article, une vidéo, un post...).",
       preco: "Indiquez si l'action sera reconduite, si elle est transposable à d'autres territoires et comment elle a été diffusée (retour d'expérience, communication), avec si possible un lien vers un article de presse, une vidéo, un site web ou un post LinkedIn." }
   ] },
   { domaine: 'Piloter et sécuriser l\u2019action', criteres: [
-    { key: 'moyens', attendu: "Ressources mobilisables (aides, dispositifs) et moyens humains et financiers renseignés", axe: 0.35, fort: 0.75, label: "Moyens détaillés",
+    { key: 'moyens', calcul: "50 % « Ressource mobilisable » + 50 % « Moyens humains et financiers », chacun à plein score dès 10 mots : un champ non renseigné divise le score par deux.", attendu: "Ressources mobilisables (aides, dispositifs) et moyens humains et financiers renseignés", axe: 0.35, fort: 0.75, label: "Moyens détaillés",
       pf: "Les ressources mobilisables et les moyens humains et financiers sont détaillés : l'investissement consenti est lisible et le retour sur investissement pourra être mesuré.",
       preco: "Les moyens sont absents ou résumés en quelques mots : précisez les ressources mobilisables (aides, dispositifs, locaux) et les moyens humains et financiers (temps, budget). Sans ressource identifiée, recherchez les aides locales, départementales ou régionales existantes ; sans moyens humains et financiers, le retour sur investissement sera difficile à mesurer dans le bilan." },
-    { key: 'vigilance', attendu: "Risques propres à l'action et façon de les prévenir", axe: 0.35, fort: 0.8, label: "Risques anticipés",
+    { key: 'vigilance', calcul: "Longueur du champ « Points d'attention » (plein score à 15 mots).", attendu: "Risques propres à l'action et façon de les prévenir", axe: 0.35, fort: 0.8, label: "Risques anticipés",
       pf: "Les points d'attention identifient les risques propres à l'action (mobilisation du public, dépendance à un acteur, calendrier).",
       preco: "Le champ « Points d'attention » est vide ou très bref : listez les risques qui pourraient compromettre l'action et la façon de les prévenir." }
   ] }
@@ -3889,11 +4017,56 @@ var FICHES_REFERENTIEL = [
    critère, type, ce qui est attendu). Un clic sur une ligne déplie les seuils et les formulations
    en point fort / axe de progrès. Type : Standard (deux seuils), Socle (jamais point fort),
    Bonus (jamais axe de progrès). */
+/* ===== Favori « Évaluer la fiche action » (bloc Source et enjeux des fiches action) =====
+   Le favori embarque evaluation-fiche-action-module.js (même dossier que cette page) : toute
+   évolution de l'algorithme dans ce fichier est reprise à la prochaine installation du favori. */
+/* Allège le code du module : retire les commentaires bloc et l'indentation. Scanner simple qui
+   ignore le contenu des chaînes ; le résultat est vérifié par compilation (new Function) et, en
+   cas d'échec, le code complet est utilisé tel quel. */
+function allegerSource(src) {
+  var out = '', i = 0, n = src.length, q = null;
+  while (i < n) {
+    var c = src[i];
+    if (q) { out += c; if (c === '\\') { out += src[i + 1] || ''; i += 2; continue; } if (c === q || c === '\n') q = null; i++; continue; }
+    if (c === "'" || c === '"') { q = c; out += c; i++; continue; }
+    if (c === '/' && src[i + 1] === '*') { var e = src.indexOf('*/', i + 2); if (e < 0) break; i = e + 2; continue; }
+    out += c; i++;
+  }
+  out = out.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join('\n');
+  try { new Function(out); return out; } catch (e) { return src; }
+}
+/* Adresse du favori : exécute le module (qui remplace une version plus ancienne déjà chargée),
+   puis lance l'évaluation de la fiche ouverte. */
+function construireFavori(src) {
+  var code = '(function(){' + allegerSource(src) + '\nif(window.EvaluationFicheAction)window.EvaluationFicheAction.lancer();})();';
+  return 'javascript:' + encodeURIComponent(code);
+}
+var favoriInitialise = false;
+function initFavoriEvaluation() {
+  var btn = document.getElementById('favoriBtn'), ver = document.getElementById('favoriVer'), msg = document.getElementById('favoriMsg');
+  if (!btn || favoriInitialise) return;
+  favoriInitialise = true;
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    msg.textContent = btn.getAttribute('aria-disabled') === 'true' ? 'Favori indisponible pour le moment.' : 'Faites glisser ce bouton jusque dans la barre de favoris (Ctrl + Maj + B pour l\u2019afficher).';
+  });
+  fetch('evaluation-fiche-action-module.js', { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function (src) {
+    btn.href = construireFavori(src);
+    btn.setAttribute('aria-disabled', 'false');
+    var m = /var VERSION = '([^']+)'/.exec(src);
+    ver.textContent = 'Version ' + (m ? m[1] : '?') + ' de l\u2019algorithme';
+  }).catch(function () {
+    ver.textContent = 'Favori indisponible : le fichier evaluation-fiche-action-module.js est introuvable (ou la page est ouverte en local, sans serveur).';
+  });
+}
 function fichesTypeCritere(c) { return c.fort == null ? 'Socle' : (c.axe == null ? 'Bonus' : 'Standard'); }
 function buildFichesReferentielHTML() {
   var pct = function (v) { return Math.round(v * 100) + ' %'; };
   var nCrit = 0; FICHES_REFERENTIEL.forEach(function (d) { nCrit += d.criteres.length; });
-  var html = '<div class="preco-summary">Les fiches action sont examinées sur <b>' + nCrit + ' critères de qualité</b>, identiques pour une fiche seule, pour un lot et pour le favori de l’outil de consultation. ' +
+  var html = '<div class="preco-summary">Les fiches action sont examinées sur <b>' + nCrit + ' critères de qualité</b>, identiques pour le favori de l’outil de consultation et pour les résultats affichés dans ce cockpit. ' +
     'Chaque critère est noté de 0 à 100 %, puis classé :</div>' +
     '<div class="ref-legend"><span class="ref-pill ref-fort">🟢 Point fort : critère atteint</span><span class="ref-pill ref-mid">🟠 À consolider : partiellement atteint</span><span class="ref-pill ref-axe">🔴 Axe de progrès : absent ou insuffisant</span></div>' +
     '<div class="ref-types"><div><b>Standard</b> : peut être point fort ou axe de progrès.</div><div><b>Socle</b> : atteint par la grande majorité des fiches, signalé seulement s’il manque, jamais point fort.</div><div><b>Bonus</b> : valorisé lorsqu’il est renseigné, jamais axe de progrès.</div></div>' +
@@ -3910,6 +4083,7 @@ function buildFichesReferentielHTML() {
         '<td><span class="ref-type ref-type-' + type.toLowerCase() + '">' + type + '</span></td><td>' + esc(c.attendu || '') + '<span class="ref-chev" aria-hidden="true">▾</span></td></tr>';
       html += '<tr class="ref-detail" data-ref-detail="' + num + '" hidden><td></td><td colspan="3">' +
         (seuils ? '<div class="ref-seuils">' + seuils + '</div>' : '') +
+        (c.calcul ? '<div class="ref-calcul"><b>Mode de calcul</b> : ' + esc(c.calcul) + '</div>' : '') +
         (c.pf ? '<div class="preco-item point-fort-item"><b>Formulation en point fort</b><p>' + esc(c.pf) + '</p></div>' : '') +
         (c.preco ? '<div class="preco-item"><b>Formulation en axe de progrès</b><p>' + esc(c.preco) + '</p></div>' : '') + '</td></tr>';
     });
@@ -4815,13 +4989,21 @@ function bindEvents() {
     document.getElementById('fichesPrecoBody').innerHTML = buildFichesReferentielHTML();
     document.getElementById('fichesPrecoOverlay').classList.add('show');
   });
-  document.getElementById('fichesPrecoBody').addEventListener('click', function (e) {
-    var row = e.target.closest('.ref-row'); if (row) toggleFichesRefRow(row);
+  /* Lignes dépliables du référentiel : popup du bas de page et bloc « Source et enjeux ». */
+  ['fichesPrecoBody', 'fichesRefInline'].forEach(function (id) {
+    var host = document.getElementById(id);
+    if (!host) return;
+    host.addEventListener('click', function (e) {
+      var row = e.target.closest('.ref-row'); if (row) toggleFichesRefRow(row);
+    });
+    host.addEventListener('keydown', function (e) {
+      var row = e.target.closest('.ref-row');
+      if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleFichesRefRow(row); }
+    });
   });
-  document.getElementById('fichesPrecoBody').addEventListener('keydown', function (e) {
-    var row = e.target.closest('.ref-row');
-    if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleFichesRefRow(row); }
-  });
+  var refInline = document.getElementById('fichesRefInline');
+  if (refInline) refInline.innerHTML = buildFichesReferentielHTML();
+  initFavoriEvaluation();
   document.getElementById('fichesPrecoClose').addEventListener('click', closeFichesPreco);
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('.axe-reco-toggle'); if (!btn) return;
@@ -5076,6 +5258,8 @@ function init() {
             beneficiaires: +r.axe_pct_fort_beneficiaires || 0, cadre: +r.axe_pct_fort_cadre || 0, fil_eau: +r.axe_pct_fort_fil_eau || 0
           },
           months: months,
+          /* Date de création de la fiche la plus récente (AAAA-MM-JJ), pour la date des données. */
+          dateDerniere: r.date_derniere_creation || null,
           codeClpe: r.code_clpe || ''
         };
       });
@@ -5084,7 +5268,8 @@ function init() {
           id: r.C_TERRITOIRE_ID, clpe: r.C_LBLTERRITOIRE, departement: r.C_LBLDEPARTEMENT, region: r.C_LBLREGION,
           tae: +r.TX_ACCESM6 * 100, tpe: +r.TX_PRESEMPM6 * 100, taeD: +r.TX_ACCESM6_D * 100, tpeD: +r.TX_PRESEMPM6_D * 100,
           deltaTae: +r.DELTA_TX_ACCESM6 * 100, deltaTpe: +r.DELTA_TX_PRESEMPM6 * 100,
-          evolTae: +r.EVOL_TX_ACCES_1AN * 100, evolTpe: +r.EVOL_TX_PRESEMP_1AN * 100
+          evolTae: +r.EVOL_TX_ACCES_1AN * 100, evolTpe: +r.EVOL_TX_PRESEMP_1AN * 100,
+          moisCalcul: r.MOIS_CALCUL || r.MOIS || r.PERIODE || ''
         };
         for (var i = 1; i <= 10; i++) row['peer' + i] = r['TERRITOIRE_PROCHE' + i];
         return row;
@@ -5140,7 +5325,7 @@ function init() {
       bindEvents();
       populateTrimestreSelect();
       populateFichesYearSelect();
-      updateDataUpdatedLabel();
+      computeDataDates();
       document.getElementById('loader').style.display = 'none';
       document.getElementById('app').style.display = 'block';
       /* Lien direct partageable : ?clpe=X (ou region=X / departement=X) et &onglet=maturite|

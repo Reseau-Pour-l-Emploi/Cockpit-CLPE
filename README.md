@@ -29,7 +29,7 @@ Le sélecteur "Trimestre" ne s'applique qu'à la brique **Niveau de maturité** 
 
 ```
 index.html                          application complète (HTML/CSS/JS, design France Travail)
-evaluation-fiche-action.html        outil d'évaluation des fiches action (PDF, lot Excel, installation du favori)
+evaluation-fiche-action.html        administration : évaluation en lot (export Excel) et production de data/fiches_action.csv (page non liée depuis le Cockpit)
 evaluation-fiche-action-module.js   algorithme d'évaluation commenté, embarqué dans le favori « Évaluer la fiche action »
 
 data/answers_global.xlsx            réponses Qualtrics, tous trimestres confondus (voir ci-dessus)
@@ -116,4 +116,19 @@ Settings > Pages > Deploy from branch > `main` / racine.
 
 ## Favori « Évaluer la fiche action »
 
-La page `evaluation-fiche-action.html` propose un bouton à glisser dans la barre de favoris. Le favori embarque `evaluation-fiche-action-module.js` (même dossier) : cliqué dans l'outil de consultation des fiches action, il ajoute un bouton « Évaluer la fiche » sur la fiche ouverte et affiche score, points forts et axes de progrès. Après une évolution de l'algorithme (modifier `evaluation-fiche-action-module.js` et incrémenter `VERSION`), les utilisateurs doivent réinstaller le favori. Le fichier doit être servi par GitHub Pages : en ouverture locale sans serveur, le favori est indisponible.
+Le favori s'installe depuis le Cockpit : onglet Pilotage des actions, bloc « Source et enjeux », rubrique « Évaluer une fiche action dans l'outil de consultation ». Le bouton à glisser embarque `evaluation-fiche-action-module.js` (même dossier) : cliqué dans l'outil de consultation des fiches action, il ajoute un bouton « Évaluer la fiche » sur la fiche ouverte et affiche score, points forts et axes de progrès. Après une évolution de l'algorithme (modifier `evaluation-fiche-action-module.js` et incrémenter `VERSION`), les utilisateurs doivent réinstaller le favori. En ouverture locale sans serveur, le favori est indisponible.
+
+L'évaluation en lot (`evaluation-fiche-action.html`) est réservée à l'administrateur : elle produit `data/fiches_action.csv`, dont la colonne `date_derniere_creation` donne la date des données des fiches action.
+
+## Date des données (marge de gauche)
+
+Chaque bloc affiche la date des données elles-mêmes :
+
+| Brique | Date affichée | Source |
+|---|---|---|
+| Niveau de maturité | réponse la plus récente | `RecordedDate` de `answers_global.xlsx` |
+| Pilotage des actions | création de la fiche la plus récente | colonne `date_derniere_creation` de `fiches_action.csv` |
+| Fréquentation | dernier jour de la semaine la plus récente | colonne `semaine` de `tdb_rpe_frequentation.csv` |
+| Performance relative | mois de calcul | colonne facultative `MOIS_CALCUL` de `clpe_tae_tpe.csv` (format `AAAA-MM` ou `MM/AAAA`) |
+
+Sans cette information (ancien fichier, colonne absente), le bloc affiche à défaut « Actualisé le » avec la date du dernier commit GitHub du fichier.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Évaluer une fiche action - Cockpit CLPE</title>
 <link rel="icon" type="image/svg+xml" href="assets/tdb-rpe-icon.svg">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<meta name="robots" content="noindex, nofollow">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 @font-face{font-family:'Marianne';src:url('fonts/Marianne-Light.woff2') format('woff2');font-weight:300;font-display:swap}
@@ -127,15 +127,15 @@ input[type=file]{display:none}
 
 <header class="site">
   <div class="site-inner">
-    <h1>Évaluer une fiche action</h1>
+    <h1>Évaluation en lot des fiches action</h1>
   </div>
-  <div class="site-inner" style="margin-top:2px"><div class="sub">Cockpit de pilotage des CLPE - auto-évaluation avant saisie</div></div>
+  <div class="site-inner" style="margin-top:2px"><div class="sub">Cockpit de pilotage des CLPE - page réservée à l'administrateur</div></div>
 </header>
 
 <main>
   <div class="card">
     <h2>Comment ça marche</h2>
-    <p style="font-size:13px">Déposez l'export PDF d'une fiche action du tableau de bord RPE. L'outil analyse son contenu et propose une évaluation de la qualité de sa saisie, avec des pistes concrètes d'amélioration - les mêmes critères que ceux utilisés pour la notation des fiches action au niveau national.</p>
+    <p style="font-size:13px">Page réservée à l'administrateur du Cockpit. Déposez l'export Excel complet des fiches action : l'outil évalue chaque fiche (mêmes critères que le favori « Évaluer la fiche action » proposé aux utilisateurs dans le Cockpit) et produit le fichier source du site, <b>data/fiches_action.csv</b>, avec la date de création de la fiche la plus récente de chaque CLPE (date des données affichée dans le Cockpit).</p>
     <p style="font-size:13px;margin-bottom:0"><b>Le fichier n'est jamais conservé</b> : tout le traitement se fait dans votre navigateur, rien n'est envoyé ni stocké sur un serveur.</p>
 
     <details class="method-details">
@@ -184,81 +184,10 @@ input[type=file]{display:none}
     </details>
   </div>
 
-  <div class="card fav-card" id="favoriCard">
-    <h2>⭐ Évaluer directement dans l'outil de consultation des fiches action</h2>
-    <p style="font-size:13px">Installez une fois le favori <b>Évaluer la fiche action</b> : il ajoute un bouton <b>Évaluer la fiche</b> sur chaque fiche ouverte dans l'<a href="https://pilotage-rpe-fafr.francetravail.org/pilotage-rpe/consulter-une-fiche-action" target="_blank" rel="noopener">outil de consultation des fiches action</a> et affiche le score, les points forts et les axes de progrès, sans passer par l'export PDF. Mêmes critères que ci-dessous ; aucune donnée ne quitte votre navigateur.</p>
-    <ol class="fav-steps">
-      <li>Affichez la <b>barre de favoris</b> de votre navigateur : <b>Ctrl + Maj + B</b>.</li>
-      <li><b>Faites glisser</b> le bouton jaune ci-dessous dans cette barre, puis relâchez.</li>
-      <li>Dans l'outil de consultation, ouvrez une fiche (« Plus d'informations »), puis cliquez sur le favori. Le bouton <b>Évaluer la fiche</b> reste ensuite disponible sur les fiches suivantes, jusqu'au rechargement de la page.</li>
-    </ol>
-    <div class="fav-row">
-      <a class="bm-btn" id="favoriBtn" href="#" draggable="true" aria-disabled="true" title="Faites-moi glisser vers la barre de favoris">⭐ Évaluer la fiche action</a>
-      <span class="fav-ver" id="favoriVer">Préparation du favori…</span>
-    </div>
-    <div class="fav-msg" id="favoriMsg" role="status"></div>
-    <div class="fav-tip">Le bouton ne réagit pas au clic, c'est normal : il faut le <b>faire glisser</b>. Navigateurs conseillés : Edge ou Chrome. Quand l'algorithme évolue (numéro de version ci-dessus), supprimez l'ancien favori et réinstallez-le.</div>
-  </div>
-
-  <div class="card">
-    <h2>1. Déposer la fiche action (PDF)</h2>
-    <div class="dropzone" id="dropzone">
-      <div class="lbl" id="dzLabel">Glissez le PDF de la fiche action ici, ou cliquez pour le choisir</div>
-      <div class="hint">Export PDF standard d'une fiche action du tableau de bord RPE</div>
-      <input type="file" id="fileInput" accept=".pdf">
-    </div>
-    <div class="loader" id="loader">Analyse en cours…</div>
-    <div class="error-box" id="errorBox"></div>
-  </div>
-
-  <div class="card" id="results">
-    <div class="fiche-title" id="ficheTitle"></div>
-    <div class="fiche-meta" id="ficheMeta"></div>
-    <div class="warn-box" id="warnBox" style="display:none"></div>
-
-    <div class="global-box">
-      <div class="val" id="globalScore">-</div>
-      <div class="txt" id="globalTxt"></div>
-    </div>
-
-    <div class="score-grid" id="scoreGrid"></div>
-    <div class="guide">
-      <b>Guide de lecture :</b> <b>Score de la description</b> - à quel point le contenu de l'action est complet, suffisamment détaillé et clairement écrit. <b>Impact usager</b> - présence d'objectifs chiffrés et datés, ciblage de publics prioritaires, public visé identifié (personnes, entreprises ou partenaires). <b>Bilan et valorisation</b> - n'est noté qu'une fois rempli, et seulement après l'échéance de l'action ; il mesure alors les résultats obtenus et les enseignements tirés. <b>Caractère innovant</b> (lot uniquement) - originalité du vocabulaire employé par rapport aux autres fiches déposées. Les <b>points forts</b> et <b>pistes d'amélioration</b> ci-dessous détaillent, critère par critère, ce qui est déjà bien renseigné et ce qui gagnerait à l'être davantage.
-    </div>
-
-    <div class="pf-preco-grid">
-      <div>
-        <div class="axes-title">✅ Points forts</div>
-        <div id="pointsFortsList"></div>
-      </div>
-      <div>
-        <div class="axes-title">🎯 Pistes d'amélioration prioritaires</div>
-        <div id="axesList"></div>
-      </div>
-    </div>
-
-    <details class="extract-details">
-      <summary>Voir le détail des champs détectés dans le PDF</summary>
-      <table class="extract-table" id="extractTable"></table>
-    </details>
-    <details class="extract-details">
-      <summary>Voir le texte brut extrait du PDF (diagnostic)</summary>
-      <pre id="rawTextView" style="white-space:pre-wrap;background:var(--ft-sable);border-radius:6px;padding:10px 12px;margin-top:10px;max-height:300px;overflow:auto;font-size:11px;line-height:1.5"></pre>
-    </details>
-
-    <div class="reset-row"><button class="btn-secondary" id="resetBtn">Évaluer une autre fiche</button></div>
-  </div>
-
-  <div class="note">
-    L'analyse porte sur la clarté et la complétude de la saisie (description, indicateurs, bilan, acteurs...), pas sur la pertinence de l'action elle-même. Le critère "caractère innovant", calculé au niveau national par comparaison avec l'ensemble des fiches du réseau, n'est pas disponible pour une fiche isolée.
-  </div>
-
-  <hr class="section-sep">
-
   <div class="card">
     <h2>Évaluer un lot de fiches action (export Excel complet)</h2>
-    <p style="font-size:13px">Déposez l'export Excel complet des fiches action (toutes les fiches, une par ligne). L'outil calcule les mêmes critères que ci-dessus pour chaque ligne, et vous renvoie un fichier Excel identique en entrée, complété des colonnes d'évaluation - prêt à servir de ressource pour votre site.</p>
-    <p style="font-size:13px"><b>Le fichier n'est jamais conservé</b>, comme pour le PDF ci-dessus.</p>
+    <p style="font-size:13px">Déposez l'export Excel complet des fiches action (toutes les fiches, une par ligne). L'outil calcule les 20 critères du référentiel pour chaque ligne, et vous renvoie un fichier Excel identique en entrée, complété des colonnes d'évaluation - prêt à servir de ressource pour votre site.</p>
+    <p style="font-size:13px"><b>Le fichier n'est jamais conservé</b> : tout le traitement se fait dans votre navigateur, rien n'est envoyé ni stocké sur un serveur.</p>
     <p style="font-size:13px;margin-bottom:0">Pas encore de fichier sous la main, ou besoin de vérifier le format attendu ? <button class="link-btn" id="downloadTemplateBtn">Télécharger le modèle avec tous les champs attendus</button></p>
   </div>
 
@@ -311,7 +240,8 @@ input[type=file]{display:none}
 </style>
 
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+/* Lecture PDF retirée (évaluation d'une fiche seule : favori du Cockpit). Fonctions conservées, inactives. */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 /* ============================== Extraction du texte du PDF ============================== */
 var TAG_SEP = '\u241F'; /* séparateur invisible entre deux tags côte à côte sur une même ligne */
@@ -1334,49 +1264,6 @@ function renderResults(f, res, rawText) {
   document.getElementById('results').style.display = 'block';
 }
 
-/* ============================== Interaction UI ============================== */
-var dropzone = document.getElementById('dropzone'), fileInput = document.getElementById('fileInput');
-dropzone.addEventListener('click', function () { fileInput.click(); });
-dropzone.addEventListener('dragover', function (e) { e.preventDefault(); dropzone.classList.add('drag'); });
-dropzone.addEventListener('dragleave', function () { dropzone.classList.remove('drag'); });
-dropzone.addEventListener('drop', function (e) { e.preventDefault(); dropzone.classList.remove('drag'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
-fileInput.addEventListener('change', function (e) { if (e.target.files.length) handleFile(e.target.files[0]); });
-document.getElementById('resetBtn').addEventListener('click', function () {
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('dzLabel').textContent = 'Glissez le PDF de la fiche action ici, ou cliquez pour le choisir';
-  fileInput.value = '';
-});
-
-function handleFile(file) {
-  document.getElementById('errorBox').style.display = 'none';
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('dzLabel').textContent = file.name;
-  document.getElementById('loader').style.display = 'block';
-  var reader = new FileReader();
-  reader.onload = async function (e) {
-    try {
-      var text = await extractPdfText(e.target.result);
-      var fiche = parseFiche(text);
-      var scores = evaluateFiche(normalizeFromPdf(fiche), new Date(), null);
-      renderResults(fiche, scores, text.replace(/\u241F/g, ' | '));
-    } catch (err) {
-      var box = document.getElementById('errorBox');
-      box.textContent = "Impossible d'analyser ce PDF : " + err.message + ". Vérifiez qu'il s'agit bien d'un export de fiche action du tableau de bord RPE.";
-      box.style.display = 'block';
-    }
-    document.getElementById('loader').style.display = 'none';
-    /* Le contenu du fichier n'est conservé dans aucune variable après cette étape. */
-    e.target.result = null;
-  };
-  reader.onerror = function () {
-    document.getElementById('loader').style.display = 'none';
-    var box = document.getElementById('errorBox');
-    box.textContent = 'La lecture du fichier a échoué.';
-    box.style.display = 'block';
-  };
-  reader.readAsArrayBuffer(file);
-}
-
 /* ============================================================================
    Évaluation en lot (export Excel complet des fiches action)
    Reprend les mêmes règles que scoreFiche(), mais lues directement depuis les
@@ -1550,13 +1437,16 @@ async function buildSiteSourceCsv(rows, normalized, allScores) {
      Cockpit calcule moyenne et médiane à tout niveau géographique ; nb_fiches_benef_plafonnees
      compte les fiches ramenées au plafond. */
   header.push('beneficiaires_valeurs', 'nb_fiches_benef_plafonnees');
+  /* Date de création de la fiche la plus récente du groupe (AAAA-MM-JJ) : le Cockpit affiche
+     la plus récente de toutes comme date des données des fiches action. */
+  header.push('date_derniere_creation');
   var lines = [header.join(';')];
 
   Object.keys(groups).sort().forEach(function (key) {
     var g = groups[key], n = g.idxs.length;
     var nbActeurs = 0, nbBenef = 0, nbFichesAvecBenef = 0, benefValeurs = [], nbFichesBenefPlafonnees = 0;
     var sumInnovant = 0, sumImpact = 0, sumQualite = 0, sumBilan = 0, nBilan = 0;
-    var axeWeakCount = {}, axeStrongCount = {}, monthCount = {};
+    var axeWeakCount = {}, axeStrongCount = {}, monthCount = {}, dMax = null;
     SITE_SOURCE_AXES.forEach(function (a) { axeWeakCount[a] = 0; axeStrongCount[a] = 0; });
     for (var mm = 1; mm <= 12; mm++) monthCount[mm] = 0;
 
@@ -1581,6 +1471,7 @@ async function buildSiteSourceCsv(rows, normalized, allScores) {
       var topFort = selectPointsForts(s.subs, 1)[0];
       if (topFort) axeStrongCount[topFort.key]++;
 
+      if (nf.dCreation && (!dMax || nf.dCreation > dMax)) dMax = nf.dCreation;
       var etape1 = toDate(row["Date de fin de l'étape"]);
       var refDate = etape1 || nf.dCreation;
       if (refDate) monthCount[refDate.getMonth() + 1]++;
@@ -1593,6 +1484,8 @@ async function buildSiteSourceCsv(rows, normalized, allScores) {
     SITE_SOURCE_AXES.forEach(function (a) { out.push((axeStrongCount[a] / n * 100).toFixed(2)); });
     out.push(g.codeClpe);
     out.push(benefValeurs.join('|'), nbFichesBenefPlafonnees);
+    var pad = function (x) { return (x < 10 ? '0' : '') + x; };
+    out.push(dMax ? dMax.getFullYear() + '-' + pad(dMax.getMonth() + 1) + '-' + pad(dMax.getDate()) : '');
     lines.push(out.map(function (v) { return String(v).replace(/;/g, ','); }).join(';'));
   });
 
@@ -1864,50 +1757,6 @@ document.getElementById('downloadTemplateBtn').addEventListener('click', functio
 
   XLSX.writeFile(wb, 'modele_fiches_action.xlsx');
 });
-</script>
-<script>
-/* ===== Favori « Évaluer la fiche action » =====
-   Le favori embarque le module evaluation-fiche-action-module.js (même dossier que cette page) :
-   toute évolution de l'algorithme dans ce fichier est reprise ici à la prochaine installation. */
-/* Allège le code du module pour le favori : retire les commentaires bloc et l'indentation.
-   Scanner simple qui ignore le contenu des chaînes ; le résultat est vérifié par compilation
-   (new Function) et, en cas d'échec, le code complet est utilisé tel quel. */
-function allegerSource(src) {
-  var out = '', i = 0, n = src.length, q = null;
-  while (i < n) {
-    var c = src[i];
-    if (q) { out += c; if (c === '\\') { out += src[i + 1] || ''; i += 2; continue; } if (c === q || c === '\n') q = null; i++; continue; }
-    if (c === "'" || c === '"') { q = c; out += c; i++; continue; }
-    if (c === '/' && src[i + 1] === '*') { var e = src.indexOf('*/', i + 2); if (e < 0) break; i = e + 2; continue; }
-    out += c; i++;
-  }
-  out = out.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join('\n');
-  try { new Function(out); return out; } catch (e) { return src; }
-}
-/* Adresse du favori : exécute le module (qui ne se recharge pas s'il est déjà à jour), puis lance l'évaluation. */
-function construireFavori(src) {
-  /* Le module se charge lui-même s'il est absent ou d'une autre version (il remplace alors l'ancienne). */
-  var code = '(function(){' + allegerSource(src) + '\nif(window.EvaluationFicheAction)window.EvaluationFicheAction.lancer();})();';
-  return 'javascript:' + encodeURIComponent(code);
-}
-(function () {
-  var btn = document.getElementById('favoriBtn'), ver = document.getElementById('favoriVer'), msg = document.getElementById('favoriMsg');
-  btn.addEventListener('click', function (e) {
-    e.preventDefault();
-    msg.textContent = btn.getAttribute('aria-disabled') === 'true' ? 'Favori indisponible pour le moment.' : 'Faites glisser ce bouton jusque dans la barre de favoris (Ctrl + Maj + B pour l\u2019afficher).';
-  });
-  fetch('evaluation-fiche-action-module.js', { cache: 'no-cache' }).then(function (r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.text();
-  }).then(function (src) {
-    btn.href = construireFavori(src);
-    btn.setAttribute('aria-disabled', 'false');
-    var m = /var VERSION = '([^']+)'/.exec(src);
-    ver.textContent = 'Version ' + (m ? m[1] : '?') + ' de l\u2019algorithme';
-  }).catch(function () {
-    ver.textContent = 'Favori indisponible : le fichier evaluation-fiche-action-module.js est introuvable (ou la page est ouverte en local, sans serveur).';
-  });
-})();
 </script>
 </body>
 </html>
