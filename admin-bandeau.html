@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandeau d'information - Administration Cockpit CLPE</title>
+<link rel="icon" type="image/svg+xml" href="assets/tdb-rpe-icon.svg">
+<meta name="robots" content="noindex, nofollow">
+<script src="bandeau.js"></script>
+<style>
+@font-face{font-family:'Marianne';src:url('fonts/Marianne-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Marianne';src:url('fonts/Marianne-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Marianne';src:url('fonts/Marianne-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{
+  --ft-navy:#0D1440; --ft-indigo:#293378; --ft-indigo-dark:#1C2456; --ft-indigo-light:#E3E5F1;
+  --ft-jaune:#FFCC52; --ft-jaune-dark:#E0A800; --ft-jaune-light:#FFF4D6;
+  --ft-rouge:#D92424; --ft-vert:#1C7A4D;
+  --ft-sable:#F5F2EE; --ft-sable-dark:#E6E1DB;
+  --ft-fg-1:var(--ft-navy); --ft-fg-2:#374151; --ft-fg-3:#6B7280; --ft-border:#E5E7EB;
+  --ft-font:'Marianne',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--ft-font);font-size:14px;line-height:1.5;color:var(--ft-fg-1);background:var(--ft-sable)}
+header.site{background:var(--ft-navy);padding:14px 0}
+.site-inner{max-width:980px;margin:0 auto;padding:0 24px}
+.site-inner h1{color:#fff;font-size:19px;margin:0}
+.site-inner .sub{color:#c7cbe6;font-size:12.5px;margin-top:2px}
+main{max-width:980px;margin:0 auto;padding:24px 24px 64px}
+.card{background:#fff;border:1px solid var(--ft-border);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 12px}
+.apercu-wrap{border:1px dashed var(--ft-sable-dark);border-radius:8px;overflow:hidden;background:#fff;min-height:40px}
+.apercu-vide{padding:10px 14px;color:var(--ft-fg-3);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--ft-fg-2)}
+input[type=text],input[type=url],input[type=date],input[type=number],select,textarea{font:inherit;font-size:13.5px;padding:7px 9px;border:1px solid #c9ccd6;border-radius:6px;background:#fff;color:var(--ft-fg-1)}
+textarea{resize:vertical;min-height:52px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--ft-indigo);outline-offset:1px}
+.check{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500}
+.couleurs{display:none;margin-top:12px}
+.couleurs.on{display:grid}
+input[type=color]{width:100%;height:34px;border:1px solid #c9ccd6;border-radius:6px;padding:2px;background:#fff}
+.msg{border:1px solid var(--ft-border);border-radius:8px;padding:12px;margin-bottom:10px;background:#fcfbf9}
+.msg-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;font-size:13px}
+.msg-head .sp{flex:1}
+.msg-etat{font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px}
+.etat-on{background:#E7F5EC;color:#18753C}.etat-off{background:#EEE;color:#666}
+.msg-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:8px}
+.btn{font:inherit;font-weight:700;font-size:13.5px;border-radius:8px;padding:9px 16px;cursor:pointer;border:1px solid var(--ft-indigo);background:var(--ft-indigo);color:#fff}
+.btn:hover{background:var(--ft-indigo-dark)}
+.btn-sec{background:#fff;color:var(--ft-indigo)}
+.btn-sec:hover{background:var(--ft-indigo-light)}
+.btn-ico{background:none;border:1px solid var(--ft-border);border-radius:6px;cursor:pointer;padding:3px 8px;font-size:13px;color:var(--ft-fg-2)}
+.btn-ico:hover{background:var(--ft-sable)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:12.5px;color:var(--ft-fg-2);background:var(--ft-jaune-light);border-left:4px solid var(--ft-jaune-dark);border-radius:4px;padding:10px 14px;line-height:1.55}
+.statut{font-size:12.5px;font-weight:600;color:var(--ft-indigo);min-height:1em}
+@media(max-width:700px){.msg-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="site-inner">
+    <h1>Bandeau d'information du Cockpit</h1>
+    <div class="sub">Page réservée à l'administrateur - contenu et style du bandeau défilant</div>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <h2>Aperçu</h2>
+    <div class="apercu-wrap" id="apercu"></div>
+    <p style="font-size:12px;color:var(--ft-fg-3);margin:8px 0 0">Aperçu des messages affichés <b id="apercuJour">aujourd'hui</b>. Le défilement se met en pause au survol.</p>
+  </div>
+
+  <div class="card">
+    <h2>Réglages</h2>
+    <div class="grid">
+      <label class="check"><input type="checkbox" id="actif"> Afficher le bandeau sur le Cockpit</label>
+      <label class="check"><input type="checkbox" id="defilement" checked> Texte défilant</label>
+      <label class="check"><input type="checkbox" id="fermable" checked> Les visiteurs peuvent le masquer</label>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <label class="f">Étiquette (vide = sans étiquette)<input type="text" id="libelle" maxlength="20" value="INFO"></label>
+      <label class="f">Style
+        <select id="theme">
+          <option value="navy">Bleu nuit (par défaut)</option>
+          <option value="jaune">Jaune (information)</option>
+          <option value="rouge">Rouge (alerte)</option>
+          <option value="vert">Vert (nouveauté)</option>
+          <option value="violet">Violet</option>
+          <option value="perso">Personnalisé</option>
+        </select>
+      </label>
+      <label class="f">Position
+        <select id="position">
+          <option value="haut">En haut, sous l'en-tête (reste visible)</option>
+          <option value="bas">En bas de l'écran</option>
+        </select>
+      </label>
+      <label class="f">Vitesse de défilement : <span id="vitesseVal">60</span> px/s<input type="range" id="vitesse" min="20" max="200" step="5" value="60"></label>
+    </div>
+    <div class="grid couleurs" id="couleurs">
+      <label class="f">Fond<input type="color" id="cFond" value="#1B2256"></label>
+      <label class="f">Texte<input type="color" id="cTexte" value="#FFFFFF"></label>
+      <label class="f">Fond de l'étiquette<input type="color" id="cEtiquette" value="#FFCC52"></label>
+      <label class="f">Texte de l'étiquette<input type="color" id="cTexteEtiquette" value="#1B2256"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Messages</h2>
+    <div id="messages"></div>
+    <button type="button" class="btn btn-sec" id="ajouter">+ Ajouter un message</button>
+  </div>
+
+  <div class="card">
+    <h2>Publier</h2>
+    <div class="actions">
+      <button type="button" class="btn btn-sec" id="charger">Recharger le bandeau en ligne</button>
+      <label class="btn btn-sec" style="display:inline-block">Ouvrir un fichier bandeau.json<input type="file" id="fichier" accept=".json,application/json" hidden></label>
+      <button type="button" class="btn" id="telecharger">Télécharger bandeau.json</button>
+    </div>
+    <p class="statut" id="statut" role="status"></p>
+    <p class="note">Pour publier : téléchargez <b>bandeau.json</b>, puis déposez-le dans le dossier <b>data</b> du dépôt GitHub (en remplaçant l'ancien, sans renommer le fichier). Le bandeau apparaît sur le Cockpit une à deux minutes plus tard. Un visiteur qui a masqué le bandeau le revoit dès que son contenu change.</p>
+  </div>
+</main>
+
+<script>
+/* ===== Édition du bandeau : formulaire <-> configuration JSON, aperçu en direct ===== */
+var MESSAGES = [];
+var $ = function (id) { return document.getElementById(id); };
+
+function lireFormulaire() {
+  return {
+    actif: $('actif').checked,
+    libelle: $('libelle').value.trim(),
+    theme: $('theme').value,
+    couleurs: { fond: $('cFond').value, texte: $('cTexte').value, etiquette: $('cEtiquette').value, texteEtiquette: $('cTexteEtiquette').value },
+    defilement: $('defilement').checked,
+    vitesse: +$('vitesse').value,
+    position: $('position').value,
+    fermable: $('fermable').checked,
+    messages: MESSAGES.map(function (m) {
+      var o = { texte: m.texte.trim() };
+      if (m.lien.trim()) o.lien = m.lien.trim();
+      if (m.debut) o.debut = m.debut;
+      if (m.fin) o.fin = m.fin;
+      return o;
+    }).filter(function (m) { return m.texte; })
+  };
+}
+function remplirFormulaire(cfg) {
+  cfg = cfg || {};
+  $('actif').checked = !!cfg.actif;
+  $('libelle').value = cfg.libelle == null ? 'INFO' : cfg.libelle;
+  $('theme').value = Bandeau.THEMES[cfg.theme] || cfg.theme === 'perso' ? cfg.theme : 'navy';
+  var c = cfg.couleurs || {};
+  if (c.fond) $('cFond').value = c.fond;
+  if (c.texte) $('cTexte').value = c.texte;
+  if (c.etiquette) $('cEtiquette').value = c.etiquette;
+  if (c.texteEtiquette) $('cTexteEtiquette').value = c.texteEtiquette;
+  $('defilement').checked = cfg.defilement !== false;
+  $('vitesse').value = cfg.vitesse || 60;
+  $('position').value = cfg.position === 'bas' ? 'bas' : 'haut';
+  $('fermable').checked = cfg.fermable !== false;
+  MESSAGES = (cfg.messages || []).map(function (m) { return { texte: m.texte || '', lien: m.lien || '', debut: m.debut || '', fin: m.fin || '' }; });
+  if (!MESSAGES.length) MESSAGES.push({ texte: '', lien: '', debut: '', fin: '' });
+  dessinerMessages();
+  majApercu();
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function dessinerMessages() {
+  var actifs = Bandeau.messagesActifs({ messages: MESSAGES });
+  $('messages').innerHTML = MESSAGES.map(function (m, i) {
+    var on = actifs.indexOf(m) >= 0;
+    return '<div class="msg" data-i="' + i + '"><div class="msg-head">Message ' + (i + 1) +
+      ' <span class="msg-etat ' + (on ? 'etat-on">Affiché aujourd’hui' : 'etat-off">' + (m.texte.trim() ? 'Hors période' : 'Vide')) + '</span><span class="sp"></span>' +
+      '<button type="button" class="btn-ico" data-act="haut" aria-label="Monter le message ' + (i + 1) + '"' + (i ? '' : ' disabled') + '>▲</button>' +
+      '<button type="button" class="btn-ico" data-act="bas" aria-label="Descendre le message ' + (i + 1) + '"' + (i < MESSAGES.length - 1 ? '' : ' disabled') + '>▼</button>' +
+      '<button type="button" class="btn-ico" data-act="suppr" aria-label="Supprimer le message ' + (i + 1) + '">Supprimer</button></div>' +
+      '<label class="f">Texte<textarea data-k="texte" maxlength="400">' + esc(m.texte) + '</textarea></label>' +
+      '<div class="msg-grid"><label class="f">Lien (facultatif)<input type="url" data-k="lien" placeholder="https://..." value="' + esc(m.lien) + '"></label>' +
+      '<label class="f">Afficher à partir du<input type="date" data-k="debut" value="' + esc(m.debut) + '"></label>' +
+      '<label class="f">Jusqu’au (inclus)<input type="date" data-k="fin" value="' + esc(m.fin) + '"></label></div></div>';
+  }).join('');
+}
+function majApercu() {
+  $('couleurs').classList.toggle('on', $('theme').value === 'perso');
+  $('vitesseVal').textContent = $('vitesse').value;
+  var cfg = lireFormulaire();
+  var ok = Bandeau.afficher(cfg, $('apercu'), { apercu: true });
+  if (!ok) $('apercu').innerHTML = '<div class="apercu-vide">Aucun message à afficher aujourd’hui.</div>';
+}
+
+/* Saisie des messages (délégation d'événements). */
+$('messages').addEventListener('input', function (e) {
+  var k = e.target.getAttribute('data-k'), bloc = e.target.closest('.msg');
+  if (!k || !bloc) return;
+  MESSAGES[+bloc.getAttribute('data-i')][k] = e.target.value;
+  majApercu();
+});
+$('messages').addEventListener('change', function (e) { if (e.target.getAttribute('data-k')) { dessinerMessages(); majApercu(); } });
+$('messages').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-act]'); if (!b) return;
+  var i = +b.closest('.msg').getAttribute('data-i'), act = b.getAttribute('data-act');
+  if (act === 'suppr') MESSAGES.splice(i, 1);
+  if (act === 'haut' && i > 0) MESSAGES.splice(i - 1, 0, MESSAGES.splice(i, 1)[0]);
+  if (act === 'bas' && i < MESSAGES.length - 1) MESSAGES.splice(i + 1, 0, MESSAGES.splice(i, 1)[0]);
+  if (!MESSAGES.length) MESSAGES.push({ texte: '', lien: '', debut: '', fin: '' });
+  dessinerMessages(); majApercu();
+});
+$('ajouter').addEventListener('click', function () {
+  MESSAGES.push({ texte: '', lien: '', debut: '', fin: '' });
+  dessinerMessages();
+  var t = document.querySelectorAll('#messages textarea'); t[t.length - 1].focus();
+});
+['actif', 'libelle', 'theme', 'cFond', 'cTexte', 'cEtiquette', 'cTexteEtiquette', 'defilement', 'vitesse', 'position', 'fermable'].forEach(function (id) {
+  $(id).addEventListener('input', majApercu);
+  $(id).addEventListener('change', majApercu);
+});
+
+/* Chargement du bandeau publié, d'un fichier local ; téléchargement du fichier à déposer. */
+function charger() {
+  fetch('data/bandeau.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (cfg) { remplirFormulaire(cfg); $('statut').textContent = 'Bandeau en ligne chargé.'; })
+    .catch(function () { remplirFormulaire({}); $('statut').textContent = 'Pas de bandeau en ligne (data/bandeau.json absent ou page ouverte en local) : nouveau bandeau.'; });
+}
+$('charger').addEventListener('click', charger);
+$('fichier').addEventListener('change', function (e) {
+  var f = e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    try { remplirFormulaire(JSON.parse(r.result)); $('statut').textContent = 'Fichier « ' + f.name + ' » chargé.'; }
+    catch (err) { $('statut').textContent = 'Fichier illisible : ce n’est pas un bandeau.json valide.'; }
+  };
+  r.readAsText(f, 'utf-8');
+  e.target.value = '';
+});
+$('telecharger').addEventListener('click', function () {
+  var cfg = lireFormulaire();
+  if (!cfg.messages.length) { $('statut').textContent = 'Ajoutez au moins un message avant de télécharger.'; return; }
+  var blob = new Blob([JSON.stringify(cfg, null, 2) + '\n'], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'bandeau.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  $('statut').textContent = 'bandeau.json téléchargé : déposez-le dans le dossier data du dépôt GitHub.' + (cfg.actif ? '' : ' Attention : la case « Afficher le bandeau » est décochée.');
+});
+charger();
+</script>
+</body>
+</html>

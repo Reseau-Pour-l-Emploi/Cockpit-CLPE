@@ -1,0 +1,6 @@
+{
+  "maturite": { "mode": "auto" },
+  "freq": { "mode": "auto" },
+  "fiches": { "mode": "auto" },
+  "perf": { "mode": "auto" }
+}

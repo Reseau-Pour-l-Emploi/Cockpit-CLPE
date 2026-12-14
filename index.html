@@ -12,6 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
+<script src="bandeau.js"></script>
 <style>
 @font-face{font-family:'Marianne';src:url('fonts/Marianne-Light.woff2') format('woff2');font-weight:300;font-display:swap}
 @font-face{font-family:'Marianne';src:url('fonts/Marianne-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -76,6 +77,12 @@ header.site{background:var(--ft-white);border-bottom:1px solid var(--ft-border);
 .hero-detail li b{color:#fff}
 .tool-link{margin-left:auto;font-size:16px;text-decoration:none;opacity:.45;transition:opacity .15s ease;padding:6px;border-radius:6px;flex:none}
 .tool-link:hover{opacity:.9;background:rgba(255,255,255,.08)}
+.admin-menu{margin-left:auto;position:relative;flex:none}
+.admin-menu .tool-link{background:none;border:0;cursor:pointer;font:inherit;font-size:16px}
+.admin-menu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:1200;background:var(--ft-white);border:1px solid var(--ft-border);border-radius:8px;box-shadow:var(--sh-md);min-width:270px;padding:6px}
+.admin-menu-titre{font-size:11px;font-weight:700;color:var(--ft-fg-3);text-transform:uppercase;letter-spacing:.05em;padding:6px 10px 4px}
+.admin-menu-list a{display:block;padding:8px 10px;border-radius:6px;color:var(--ft-navy);text-decoration:none;font-size:13px;font-weight:500}
+.admin-menu-list a:hover,.admin-menu-list a:focus-visible{background:var(--ft-sable);outline:none}
 .site-inner img{height:42px}
 .site-title h1{font-size:18px;font-weight:700;margin:0;line-height:1.25}
 .site-title .sub{font-size:12px;color:var(--ft-fg-3)}
@@ -777,9 +784,32 @@ html.integre .hero-band-inner{padding-top:14px;padding-bottom:14px}
       <h1>Cockpit de pilotage des CLPE</h1>
       <div class="sub">Réseau pour l'emploi : maturité, fréquentation, fiches action, performance</div>
     </div>
-    <a href="outil-nettoyage-qualtrics.html" target="_blank" rel="noopener" class="tool-link" title="Nettoyer un export Qualtrics avant dépôt">🔒</a>
+    <div class="admin-menu">
+      <button type="button" class="tool-link" id="adminMenuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="adminMenuList" title="Outils d'administration">🔒</button>
+      <div class="admin-menu-list" id="adminMenuList" hidden>
+        <div class="admin-menu-titre">Administration</div>
+        <a href="admin-bandeau.html" target="_blank" rel="noopener">📢 Bandeau d'information</a>
+        <a href="admin-dates.html" target="_blank" rel="noopener">📅 Dates des données</a>
+        <a href="evaluation-fiche-action.html" target="_blank" rel="noopener">📋 Évaluation en lot des fiches action</a>
+        <a href="outil-nettoyage-qualtrics.html" target="_blank" rel="noopener">🧹 Nettoyer un export Qualtrics</a>
+      </div>
+    </div>
   </div>
+  <!-- Bandeau d'information défilant : contenu et style dans data/bandeau.json (page admin-bandeau.html). -->
+  <div id="bandeauInfo"></div>
 </header>
+
+<script>
+/* Bandeau d'information et menu d'administration : indépendants du chargement des données. */
+(function () {
+  if (window.Bandeau) Bandeau.charger('data/bandeau.json', document.getElementById('bandeauInfo'));
+  var btn = document.getElementById('adminMenuBtn'), list = document.getElementById('adminMenuList');
+  function basculer(ouvrir) { list.hidden = !ouvrir; btn.setAttribute('aria-expanded', ouvrir ? 'true' : 'false'); }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); basculer(list.hidden); });
+  document.addEventListener('click', function (e) { if (!list.hidden && !list.contains(e.target)) basculer(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !list.hidden) { basculer(false); btn.focus(); } });
+})();
+</script>
 
 <div class="hero-band">
   <div class="hero-band-inner">
@@ -1570,10 +1600,28 @@ var CT_DATE_IDS = { maturite: 'ctDateMaturite', fiches: 'ctDateFiches', perf: 'c
    À défaut, repli sur la date du dernier commit GitHub du fichier source. */
 var sourceDataDate = { maturite: null, freq: null, fiches: null, perf: null };
 var MOIS_LONGS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+/* Correction manuelle par l'administrateur (data/dates.json, page admin-dates.html) :
+   prioritaire sur les règles automatiques, brique par brique.
+   { "maturite": { "mode": "date", "valeur": "2026-09-30", "aide": "..." }, ... }
+   mode : auto (règles ci-dessus) | date (AAAA-MM-JJ) | mois (AAAA-MM) | texte (libellé libre). */
+var DATES_ADMIN = {};
+function libelleDateAdmin(c) {
+  if (!c || !c.valeur) return null;
+  var v = String(c.valeur).trim(), m;
+  if (c.mode === 'texte') return v;
+  if (c.mode === 'date' && (m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v))) return 'Données au ' + m[3] + '/' + m[2] + '/' + m[1];
+  if (c.mode === 'mois' && (m = /^(\d{4})-(\d{2})$/.exec(v))) return 'Données de ' + MOIS_LONGS[+m[2] - 1] + ' ' + m[1];
+  return null;
+}
+fetch('data/dates.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; })
+  .then(function (j) { DATES_ADMIN = j || {}; if (document.getElementById('app').style.display === 'block') updateDataUpdatedLabel(); })
+  .catch(function () {});
 function updateDataUpdatedLabel() {
   Object.keys(CT_DATE_IDS).forEach(function (brick) {
     var el = document.getElementById(CT_DATE_IDS[brick]);
     if (!el) return;
+    var adm = libelleDateAdmin(DATES_ADMIN[brick]);
+    if (adm) { el.textContent = adm; el.title = DATES_ADMIN[brick].aide || 'Date indiquée par l\u2019administrateur'; return; }
     var dd = sourceDataDate[brick];
     if (dd) { el.textContent = dd.libelle; el.title = dd.aide; return; }
     var d = sourceLastModified[brick];
