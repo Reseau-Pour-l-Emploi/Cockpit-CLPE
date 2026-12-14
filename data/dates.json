@@ -1,6 +1,16 @@
 {
-  "maturite": { "mode": "auto" },
-  "freq": { "mode": "auto" },
-  "fiches": { "mode": "auto" },
-  "perf": { "mode": "auto" }
+  "maturite": {
+    "mode": "auto"
+  },
+  "freq": {
+    "mode": "auto"
+  },
+  "fiches": {
+    "mode": "date",
+    "valeur": "2026-09-11"
+  },
+  "perf": {
+    "mode": "mois",
+    "valeur": "2025-12"
+  }
 }
