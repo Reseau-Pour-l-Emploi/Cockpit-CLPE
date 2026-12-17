@@ -346,6 +346,9 @@ details.section>summary .hint{font-size:12px;color:var(--ft-fg-3);font-weight:40
 .fiches-consult .fc-sub{font-size:12.5px;color:var(--ft-fg-2);margin-top:2px}
 .fiches-consult .fc-btn{display:inline-block;background:var(--ft-indigo);color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:8px;white-space:nowrap;transition:background .15s ease}
 .fiches-consult .fc-btn:hover,.fiches-consult .fc-btn:focus-visible{background:var(--ft-indigo-dark)}
+.fiches-consult .fc-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.fiches-consult .fc-btn-sec{background:var(--ft-white);color:var(--ft-indigo);border:1px solid var(--ft-indigo);padding:9px 16px}
+.fiches-consult .fc-btn-sec:hover,.fiches-consult .fc-btn-sec:focus-visible{background:var(--ft-indigo-light);color:var(--ft-indigo-dark)}
 .ref-calcul{font-size:12px;color:var(--ft-fg-2);margin-bottom:6px}
 .fiches-clpe-link{display:inline-block;background:var(--ft-indigo);color:#fff;text-decoration:none;font-weight:600;font-size:12.5px;padding:9px 16px;border-radius:8px;margin-top:10px;transition:background .15s ease}
 .fiches-clpe-link:hover{background:var(--ft-indigo-dark)}
@@ -3566,11 +3569,14 @@ function renderFiches() {
     /* Bandeau d'accès à l'outil de consultation : filtré sur le CLPE sélectionné (paramètre clpe=),
        sinon accès général (l'outil ne propose pas de filtre direct par région ou département). */
     var urlConsult = 'https://pilotage-rpe-fafr.francetravail.org/pilotage-rpe/consulter-une-fiche-action';
+    /* Guide méthodologique pour le bilan de la feuille de route (hébergé sur le site Ressources). */
+    var guideBilan = '<a class="fc-btn fc-btn-sec" href="https://reseau-pour-l-emploi.github.io/Ressources-Tableau-de-bord-RPE/documents/FT_Guide_Bilan_FDR_CLPE.pdf" target="_blank" rel="noopener" ' +
+      'title="Faire le bilan de la feuille de route du Comité local pour l\u2019emploi (CLPE) et préparer la prochaine">📘 Guide - Bilan Feuille de route CLPE (PDF) ↗</a>';
     linkHost.innerHTML = codeClpe
       ? '<div class="fiches-consult"><span class="fc-ico" aria-hidden="true">📋</span><div class="fc-txt"><div class="fc-titre">Consulter les fiches action de ' + esc(state.clpe) + '</div><div class="fc-sub">Ouvre l\u2019outil de consultation filtré sur ce CLPE : détail des actions, étapes, partenaires et bilans.</div></div>' +
-        '<a class="fc-btn" href="' + urlConsult + '?clpe=' + esc(codeClpe) + '" target="_blank" rel="noopener">Voir les fiches action ↗</a></div>'
+        '<div class="fc-actions">' + guideBilan + '<a class="fc-btn" href="' + urlConsult + '?clpe=' + esc(codeClpe) + '" target="_blank" rel="noopener">Voir les fiches action ↗</a></div></div>'
       : '<div class="fiches-consult"><span class="fc-ico" aria-hidden="true">📋</span><div class="fc-txt"><div class="fc-titre">Consulter les fiches action</div><div class="fc-sub">' + (state.clpe ? 'Code de ce CLPE introuvable : ouvrez l\u2019outil et filtrez sur le territoire.' : 'Sélectionnez un CLPE pour ouvrir directement ses fiches, ou parcourez celles du réseau avec les filtres de l\u2019outil.') + '</div></div>' +
-        '<a class="fc-btn" href="' + urlConsult + '" target="_blank" rel="noopener">Ouvrir l\u2019outil de consultation ↗</a></div>';
+        '<div class="fc-actions">' + guideBilan + '<a class="fc-btn" href="' + urlConsult + '" target="_blank" rel="noopener">Ouvrir l\u2019outil de consultation ↗</a></div></div>';
   }
   var colors = [cssVar('--ft-indigo'), cssVar('--ft-violet'), cssVar('--ft-bleu'), cssVar('--ft-jaune-dark')];
   var axes = FICHES_CRITERIA.map(function (c, i) { return { label: c.label, value: rows.length ? avg(rows.map(function (r) { return r[c.id]; })) : 0, max: 4, color: colors[i] }; });
